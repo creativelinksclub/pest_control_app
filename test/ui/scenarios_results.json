@@ -1,0 +1,82 @@
+[
+ {
+  "id": 2,
+  "name": "Employee ID typed in lower case still signs in",
+  "pass": true
+ },
+ {
+  "id": 5,
+  "name": "A worker deactivated while signed in loses access",
+  "pass": true
+ },
+ {
+  "id": 5.1,
+  "name": "A deactivated worker cannot sign in",
+  "pass": true
+ },
+ {
+  "id": 22,
+  "name": "Address in Hindi with emoji, quotes and angle brackets is saved and shown unchanged",
+  "pass": true
+ },
+ {
+  "id": 22.1,
+  "name": "A very long address does not break the page layout",
+  "pass": true
+ },
+ {
+  "id": 25,
+  "name": "An urgent job shows an Urgent tag to the worker",
+  "pass": true
+ },
+ {
+  "id": 26,
+  "name": "A reporting time already past today shows as late/overdue to both people",
+  "pass": true
+ },
+ {
+  "id": 27,
+  "name": "A date years ahead is accepted and listed under upcoming",
+  "pass": true
+ },
+ {
+  "id": 29,
+  "name": "Two jobs for the same worker at the same time are both created",
+  "pass": true
+ },
+ {
+  "id": 34,
+  "name": "A job on a future day has no Start Job button",
+  "pass": true
+ },
+ {
+  "id": 35,
+  "name": "\"I'm On the Way\" updates the job and tells the supervisor",
+  "pass": true
+ },
+ {
+  "id": 42,
+  "name": "A text file or PDF is not accepted as a site photo, and the worker is told why",
+  "pass": true
+ },
+ {
+  "id": 52,
+  "name": "Double-tapping START JOB starts the job once",
+  "pass": true
+ },
+ {
+  "id": 54,
+  "name": "A job cancelled by the supervisor while the worker has it open shows as cancelled",
+  "pass": true
+ },
+ {
+  "id": 73,
+  "name": "After signing out, the Back button does not show private pages",
+  "pass": true
+ },
+ {
+  "id": 80,
+  "name": "Dashboard, calendar and completed list stay usable with 400 jobs",
+  "pass": true
+ }
+]

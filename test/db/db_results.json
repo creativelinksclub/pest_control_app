@@ -1,0 +1,1652 @@
+[
+ {
+  "group": "",
+  "name": "schema.sql runs cleanly on a fresh database",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "",
+  "name": "schema.sql can be re-run (idempotent)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "supervisor creates assignment for own worker",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "worker gets in-app notification of new job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "assignment audit entry written",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "supervisor cannot assign to another supervisor's worker",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "supervisor cannot assign to inactive worker",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "worker cannot create assignments",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "missing map pin is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "invalid priority rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "invalid latitude rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "customer name is required",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "customer phone is required",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "blank customer phone is required",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "anonymous cannot create assignments",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "worker sees own job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "other worker (same supervisor) sees nothing",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "other supervisor sees nothing",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "owning supervisor sees job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "admin sees job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "supervisor sees only own workers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "supervisor 2 sees only own workers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "supervisor cannot read other supervisor's worker profile",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "worker can read own supervisor name via assignment",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "worker cannot read unrelated profiles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "anon cannot select assignments",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Visibility (RLS)",
+  "name": "authenticated cannot read password_reset_requests",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "worker cannot UPDATE assignments (location/date/supervisor)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "supervisor cannot UPDATE assignments directly",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "worker cannot INSERT assignments",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "worker cannot DELETE assignments",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "nobody can write job_updates directly",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "internal log_update() not callable by clients",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "internal notify() not callable by clients",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Direct table writes are blocked",
+  "name": "notify_upcoming_assignments() not callable by clients",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "start job refused without before photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "AFTER photo refused before job starts",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "other worker cannot add photos to my job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "worker cannot attribute photo to someone else",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "supervisor cannot add photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "photo path must start with its assignment id",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "worker adds BEFORE photo #1",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "worker adds BEFORE photo #2 (multiple allowed)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "submit-photos RPC notifies supervisor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "supervisor got before-photos notification",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "uploaded_at recorded by server",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "client cannot forge uploaded_at",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "supervisor sees both BEFORE photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "other supervisor sees no photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "other worker sees no photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "photo rows cannot be updated",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "photo rows cannot be deleted (worker)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Before-work photos",
+  "name": "photo rows cannot be deleted (supervisor)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "bucket is private",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "bucket limits file types and size",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "assigned worker can upload object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "other worker cannot upload into my job folder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "supervisor cannot upload evidence",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "owning supervisor can read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "assigned worker can read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "other worker cannot read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "other supervisor cannot read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "worker cannot delete stored photo (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "worker cannot overwrite stored photo (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Storage bucket policies",
+  "name": "supervisor cannot delete stored photo (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "on-the-way status",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "on-the-way only from assigned",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "supervisor edits location+time",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "worker notified of location change",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "worker notified of time change",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "edit stored coordinates exactly",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "edit audit keeps old values",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "editing cannot remove the customer name",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "editing cannot remove the customer phone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "other supervisor cannot edit my job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Editing before work starts",
+  "name": "worker cannot edit job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "other worker cannot start my job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "supervisor cannot start job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "worker starts job with GPS",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "status is in_progress with start time + GPS",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "supervisor notified job started",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "cannot start twice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "supervisor cannot edit once started",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Start job",
+  "name": "BEFORE photo refused once in progress (no overwrite of evidence set)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "cannot complete without AFTER photo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "worker adds AFTER photo #1",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "worker adds AFTER photo #2",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "before photos still intact (not overwritten)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "after photos stored separately",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "after-photo notification",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "other worker cannot complete my job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "cannot complete without a service report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "worker saves service report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "worker completes job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "status awaiting_review with completion time",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "supervisor notified of completion",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "cannot complete twice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After photos & completion",
+  "name": "AFTER photo refused after completion submitted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "other supervisor cannot approve",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "worker cannot approve",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "request photos needs a remark",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "supervisor requests additional photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "job returns to in_progress with flag",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "worker notified to add photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "approve refused while not awaiting review",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "worker adds extra AFTER photo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "worker re-submits completion",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "more_photos flag cleared",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "supervisor approves",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "job is completed + reviewed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "worker notified of approval",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "cannot cancel a completed job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "completed job still visible to worker with all 5 photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor review",
+  "name": "audit trail contains every step",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "issue report requires explanation",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "\"completed\" refused when job never started",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "worker reports Customer Unavailable",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "status issue_reported (not falsely completed)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "supervisor notified of issue",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "supervisor re-opens issue",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "re-opened job back to assigned (never started)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "flag needs remark",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "supervisor flags for admin",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "flag stored",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "supervisor saves remark",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "supervisor cancels assignment",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "cancelled assignment kept in history",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "worker notified of cancellation",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "worker can still see cancelled job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "cannot cancel twice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "unknown review action rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Notifications",
+  "name": "worker marks own notification read",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Notifications",
+  "name": "worker cannot mark other user's notifications (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Notifications",
+  "name": "worker cannot rewrite notification text",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Notifications",
+  "name": "worker cannot insert notifications",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Notifications",
+  "name": "worker sees only own notifications",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Password reset request",
+  "name": "anon can request reset for existing ID",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Password reset request",
+  "name": "request stored once",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Password reset request",
+  "name": "duplicate within 10 minutes ignored",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Password reset request",
+  "name": "still one request",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Password reset request",
+  "name": "unknown ID silently ignored (no account enumeration)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Password reset request",
+  "name": "unknown ID stored nothing",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Inactive accounts",
+  "name": "deactivated worker sees no jobs",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Inactive accounts",
+  "name": "deactivated worker cannot act",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Approaching-job reminders",
+  "name": "reminder job notifies only jobs starting within 60 min",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Approaching-job reminders",
+  "name": "reminder delivered to worker",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Approaching-job reminders",
+  "name": "reminder not sent twice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "supervisor saves a customer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "customer name is required",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "worker cannot create customers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "supervisor sees own customer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "other supervisor cannot see it",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "worker cannot read customer table",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "other supervisor cannot edit my customer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "supervisor edits own customer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "direct insert into customers is blocked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "assignment copies customer name + phone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "worker sees customer phone on the job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "cannot use another supervisor's customer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "supervisor archives customer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Customers",
+  "name": "archived flag stored",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "weekly job x4 creates four visits",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "four assignments in the series",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "visits are 7 days apart",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "visits numbered 1..4 of 4",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "worker gets one notification for the series",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "each visit has its own audit trail",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "monthly job steps by calendar month",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "monthly dates follow the calendar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "repeat needs 2-12 visits",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "repeat count capped at 12",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "unknown repeat option rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "invalid priority rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "cancel this and later visits only",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "visit 1 untouched, visits 2-4 cancelled",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Recurring jobs",
+  "name": "worker told about each cancelled visit",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "a new supervisor starts with the 7 standard task types",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "standard list contains Termite Treatment and not Other",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "supervisor adds a task type",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "added type is trimmed and listed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "duplicate (any letter case) is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "\"Other\" cannot be added: it is built in",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "too short a name is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "too long a name is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "a worker cannot add task types",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "a worker cannot read the task type list",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "direct insert into task_types is blocked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "another supervisor has their own list (no Bird Proofing)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "supervisor removes a task type (case-insensitive)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "removing an unknown type is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "removing a type does not change other supervisors",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "existing jobs keep a removed type",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "Other with no description is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "Other: with a blank description is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "Other with a description is accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "the description is stored in the task type",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "editing a job to plain Other is rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Task types (supervisor can add / remove; Other needs a description)",
+  "name": "editing the description works",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "report refused before the job is started",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "BEFORE photo for report job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "start report job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "areas treated is required",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "chemical needs a name",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "chemical quantity must be positive",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "chemical quantity must be a number",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "chemicals must be a list",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "signature must live in this job's folder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "other worker cannot save my report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "supervisor cannot save a report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "inspection report with no chemicals is allowed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "report saved again (update, still one row)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "one report row per job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "chemicals stored as a list of 2",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "re-save without signature keeps the old one",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "signature path kept",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "supervisor can read the report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "worker can read own report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "other supervisor cannot read it",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "other worker cannot read it",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "direct update of a report is blocked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "AFTER photo for report job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "complete with report and end GPS",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "end location stored",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "report locked after completion",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Service report",
+  "name": "report event in audit trail",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "worker checks in with GPS",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "cannot check in twice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "date far from today refused",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "supervisor cannot check in",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "check-out needs a check-in",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "worker checks out",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "cannot check out twice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "check-in and out both stored",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "worker2 checks in",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "BEFORE photo for open job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "worker2 starts a job",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "cannot check out with a job in progress",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "supervisor sees own workers' attendance",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "other supervisor sees none",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "worker sees only own attendance",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "direct attendance insert is blocked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Attendance",
+  "name": "direct attendance edit is blocked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Overdue alerts",
+  "name": "supervisor alerted once about the job 40 min late (not the 5 min one)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Overdue alerts",
+  "name": "overdue alert is not repeated",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Realtime",
+  "name": "notifications table is in realtime publication",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "two jobs for the same worker at the same time are allowed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and a second one at exactly the same time too",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "a reporting time earlier today is accepted (job simply shows as late)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "a date years ahead is accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "an address in Hindi with emoji and quotes is stored exactly",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and read back unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "text that looks like SQL is stored as plain text",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and the assignments table still exists",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "a 3000-character address is stored",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "latitude/longitude at the poles and date line are accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "race job created",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "double tap on START JOB: exactly one succeeds",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and the job is started once",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "double tap on COMPLETE JOB: exactly one succeeds",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and the supervisor gets one completion alert",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "two phones checking in at once: exactly one attendance row",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "two supervisors tabs cancelling the same job: exactly one succeeds",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "adding the same task type twice at once: one succeeds",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "a worker deactivated mid-day cannot start work",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and sees no jobs",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and cannot assign more work to them",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "re-activated worker sees their jobs again",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "after a worker moves to another supervisor, the old supervisor no longer lists them",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "...and cannot assign to them",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "the new supervisor can",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "20,000 jobs loaded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "supervisor 'today' query over 20k jobs is fast (36 ms)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "worker's open-jobs query over 20k jobs is fast (189 ms)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "supervisor list (newest 500) over 20k jobs is fast (164 ms)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Real-life scenarios (database)",
+  "name": "the reminder job over 20k jobs finishes quickly (44 ms)",
+  "pass": true,
+  "detail": ""
+ }
+]

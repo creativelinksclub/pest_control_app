@@ -1,0 +1,250 @@
+import { supabase } from './supabase'
+import type { AttendanceRow, Assignment, Chemical, Customer, JobPhoto, JobStatus, JobUpdate, RepeatOption, ServiceReport, WorkerRow } from './types'
+
+// Typed as plain string on purpose (the client is untyped, so results are cast below).
+const ASSIGNMENT_SELECT: string =
+  '*, worker:profiles!assignments_worker_fkey(id,full_name,employee_id,phone), supervisor:profiles!assignments_supervisor_fkey(id,full_name,employee_id)'
+
+function fail(error: { message: string } | null): void {
+  if (error) throw new Error(error.message)
+}
+
+export interface AssignmentFilter {
+  from?: string
+  to?: string
+  workerId?: string
+  statuses?: JobStatus[]
+  limit?: number
+  newestFirst?: boolean
+}
+
+export async function listAssignments(f: AssignmentFilter = {}): Promise<Assignment[]> {
+  let q = supabase.from('assignments').select(ASSIGNMENT_SELECT)
+  if (f.from) q = q.gte('assignment_date', f.from)
+  if (f.to) q = q.lte('assignment_date', f.to)
+  if (f.workerId) q = q.eq('worker_id', f.workerId)
+  if (f.statuses && f.statuses.length) q = q.in('status', f.statuses)
+  const { data, error } = await q
+    .order('assignment_date', { ascending: !f.newestFirst })
+    .order('reporting_time', { ascending: !f.newestFirst })
+    .limit(f.limit ?? 500)
+  fail(error)
+  return (data ?? []) as unknown as Assignment[]
+}
+
+export async function getAssignment(id: string): Promise<Assignment> {
+  const { data, error } = await supabase.from('assignments').select(ASSIGNMENT_SELECT).eq('id', id).maybeSingle()
+  fail(error)
+  if (!data) throw new Error('Assignment not found or you do not have access to it.')
+  return data as unknown as Assignment
+}
+
+export async function listPhotos(assignmentId: string): Promise<JobPhoto[]> {
+  const { data, error } = await supabase
+    .from('job_photos')
+    .select('*, worker:profiles!job_photos_worker_fkey(full_name)')
+    .eq('assignment_id', assignmentId)
+    .order('uploaded_at', { ascending: true })
+  fail(error)
+  return (data ?? []) as unknown as JobPhoto[]
+}
+
+export async function listUpdates(assignmentId: string): Promise<JobUpdate[]> {
+  const { data, error } = await supabase
+    .from('job_updates')
+    .select('*, actor:profiles!job_updates_actor_fkey(full_name)')
+    .eq('assignment_id', assignmentId)
+    .order('created_at', { ascending: true })
+  fail(error)
+  return (data ?? []) as unknown as JobUpdate[]
+}
+
+/** Workers the signed-in supervisor is authorised to manage (enforced by RLS too). */
+export async function listMyWorkers(): Promise<WorkerRow[]> {
+  const { data, error } = await supabase
+    .from('workers')
+    .select('profile_id, supervisor_id, profile:profiles!workers_profile_id_fkey(id,full_name,employee_id,phone,active)')
+  fail(error)
+  const rows = (data ?? []) as unknown as WorkerRow[]
+  return rows.sort((a, b) => a.profile.full_name.localeCompare(b.profile.full_name))
+}
+
+export async function signedUrls(paths: string[]): Promise<Record<string, string>> {
+  if (!paths.length) return {}
+  const { data, error } = await supabase.storage.from('job-photos').createSignedUrls(paths, 60 * 60)
+  fail(error)
+  const out: Record<string, string> = {}
+  for (const row of data ?? []) {
+    if (row.path && row.signedUrl) out[row.path] = row.signedUrl
+  }
+  return out
+}
+
+export async function rpc(fn: string, args: Record<string, unknown>): Promise<void> {
+  const { error } = await supabase.rpc(fn, args)
+  fail(error)
+}
+
+export interface AssignmentInput {
+  worker: string
+  taskType: string
+  customerId: string | null
+  customer: string
+  customerPhone: string
+  address: string
+  lat: number
+  lng: number
+  date: string
+  time: string
+  instructions: string
+  priority: 'normal' | 'urgent'
+  repeat?: RepeatOption
+  repeatCount?: number
+}
+
+export async function createAssignment(i: AssignmentInput): Promise<void> {
+  await rpc('create_assignment', {
+    p_worker: i.worker,
+    p_task_type: i.taskType,
+    p_customer_id: i.customerId,
+    p_customer: i.customer,
+    p_customer_phone: i.customerPhone,
+    p_address: i.address,
+    p_lat: i.lat,
+    p_lng: i.lng,
+    p_date: i.date,
+    p_time: i.time,
+    p_instructions: i.instructions,
+    p_priority: i.priority,
+    p_repeat: i.repeat ?? 'none',
+    p_repeat_count: i.repeat && i.repeat !== 'none' ? i.repeatCount ?? 2 : 1,
+  })
+}
+
+export async function editAssignment(id: string, i: AssignmentInput): Promise<void> {
+  await rpc('edit_assignment', {
+    p_id: id,
+    p_task_type: i.taskType,
+    p_customer_id: i.customerId,
+    p_customer: i.customer,
+    p_customer_phone: i.customerPhone,
+    p_address: i.address,
+    p_lat: i.lat,
+    p_lng: i.lng,
+    p_date: i.date,
+    p_time: i.time,
+    p_instructions: i.instructions,
+    p_priority: i.priority,
+  })
+}
+
+export async function cancelAssignment(id: string, reason: string, series: boolean): Promise<void> {
+  await rpc('cancel_assignment', { p_id: id, p_reason: reason, p_series: series })
+}
+
+/* ---------- customers ---------- */
+export async function listCustomers(): Promise<Customer[]> {
+  const { data, error } = await supabase.from('customers').select('*').order('name', { ascending: true })
+  fail(error)
+  return (data ?? []) as unknown as Customer[]
+}
+
+export interface CustomerInput {
+  id: string | null
+  name: string
+  phone: string
+  address: string
+  lat: number | null
+  lng: number | null
+  notes: string
+}
+
+export async function saveCustomer(c: CustomerInput): Promise<void> {
+  await rpc('save_customer', { p_id: c.id, p_name: c.name, p_phone: c.phone, p_address: c.address, p_lat: c.lat, p_lng: c.lng, p_notes: c.notes })
+}
+
+export async function setCustomerActive(id: string, active: boolean): Promise<void> {
+  await rpc('set_customer_active', { p_id: id, p_active: active })
+}
+
+/* ---------- service report ---------- */
+export async function getServiceReport(assignmentId: string): Promise<ServiceReport | null> {
+  const { data, error } = await supabase.from('service_reports').select('*').eq('assignment_id', assignmentId).maybeSingle()
+  fail(error)
+  return (data ?? null) as unknown as ServiceReport | null
+}
+
+export interface ServiceReportInput {
+  chemicals: Chemical[]
+  areas: string
+  findings: string
+  recommendations: string
+  signer: string
+  signaturePath: string | null
+}
+
+export async function saveServiceReport(assignmentId: string, i: ServiceReportInput): Promise<void> {
+  await rpc('worker_save_service_report', {
+    p_id: assignmentId,
+    p_chemicals: i.chemicals,
+    p_areas: i.areas,
+    p_findings: i.findings,
+    p_recommendations: i.recommendations,
+    p_signer: i.signer,
+    p_signature_path: i.signaturePath,
+  })
+}
+
+/* ---------- attendance ---------- */
+export async function listAttendance(opts: { workerId?: string; from?: string } = {}): Promise<AttendanceRow[]> {
+  let q = supabase.from('attendance').select('*')
+  if (opts.workerId) q = q.eq('worker_id', opts.workerId)
+  if (opts.from) q = q.gte('work_date', opts.from)
+  const { data, error } = await q.order('work_date', { ascending: false }).limit(120)
+  fail(error)
+  return (data ?? []) as unknown as AttendanceRow[]
+}
+
+export interface NewWorker {
+  employee_id: string
+  full_name: string
+  phone: string
+  password: string
+}
+
+/** Creates a worker login under the signed-in supervisor. Runs in the `create-worker` Edge Function, because it needs the service-role key. */
+export async function createWorker(w: NewWorker): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('create-worker', { body: w })
+  if (error) {
+    let message = 'Could not add the worker. Please try again.'
+    const ctx = (error as { context?: Response }).context
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const body = (await ctx.json()) as { error?: string }
+        if (body.error) message = body.error
+      } catch {
+        /* keep the generic message */
+      }
+    } else if ((error as { message?: string }).message?.includes('Failed to send')) {
+      message = 'The add-worker service is not reachable. Check that the create-worker function is deployed.'
+    }
+    throw new Error(message)
+  }
+  const body = data as { error?: string } | null
+  if (body?.error) throw new Error(body.error)
+}
+
+/* ---------- task types ---------- */
+export async function getTaskTypes(): Promise<string[]> {
+  const { data, error } = await supabase.rpc('get_task_types')
+  fail(error)
+  return (data ?? []) as unknown as string[]
+}
+
+export async function addTaskType(name: string): Promise<void> {
+  await rpc('add_task_type', { p_name: name })
+}
+
+export async function removeTaskType(name: string): Promise<void> {
+  await rpc('remove_task_type', { p_name: name })
+}
