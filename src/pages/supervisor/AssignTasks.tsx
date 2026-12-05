@@ -27,6 +27,14 @@ interface FormState {
   repeatCount: number
 }
 
+/** The next half hour from now, as HH:MM (so a job made in the evening does not default to 09:00 AM). */
+function nextHalfHour(): string {
+  const d = new Date(Date.now() + 30 * 60000)
+  d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0)
+  if (d.getDate() !== new Date().getDate()) return '09:00' // past midnight: fall back to a morning start
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 const blank = (): FormState => ({
   worker: '',
   taskType: DEFAULT_TASK_TYPES[0],
@@ -37,7 +45,7 @@ const blank = (): FormState => ({
   address: '',
   pin: null,
   date: todayISO(),
-  time: '09:00',
+  time: nextHalfHour(),
   instructions: '',
   priority: 'normal',
   repeat: 'none',
@@ -248,7 +256,6 @@ export default function AssignTasks() {
       <PageHeader title={editing ? 'Edit Assignment' : 'Assign Task'} subtitle={editing ? 'Changes notify the worker. Only jobs that have not started can be edited.' : 'Create a job and send it to a worker.'} />
 
       <form onSubmit={submit} className="card space-y-5 p-5 sm:p-6">
-        {error && <ErrorBox>{error}</ErrorBox>}
 
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Select Worker">
@@ -345,6 +352,7 @@ export default function AssignTasks() {
           <textarea className="input min-h-[80px]" value={form.instructions} onChange={(e) => set('instructions', e.target.value)} placeholder="Gate code, areas to focus on, customer requests…" />
         </Field>
 
+        {error && <ErrorBox>{error}</ErrorBox>}
         <div className="flex flex-wrap gap-3">
           <button className="btn btn-primary px-6 py-3 text-base" disabled={busy}>
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />} {editing ? 'Save Changes' : 'Submit Assignment'}

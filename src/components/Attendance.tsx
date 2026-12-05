@@ -47,7 +47,7 @@ export function AttendanceCard() {
           </div>
         </div>
         {!loading && !row && (
-          <button className="btn btn-primary" disabled={busy} onClick={() => void act('worker_check_in')}>
+          <button className="btn btn-primary whitespace-nowrap" disabled={busy} onClick={() => void act('worker_check_in')}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />} Check in
           </button>
         )}

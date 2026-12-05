@@ -28,6 +28,7 @@ function AddWorkerModal({ onClose, onCreated }: { onClose: () => void; onCreated
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
+    if (!f.employee_id.trim()) return setError('Enter an Employee ID for the worker.')
     if (!/^[A-Za-z0-9._-]{2,32}$/.test(f.employee_id.trim())) return setError('Employee ID may only contain letters, numbers, dot, dash and underscore.')
     if (f.full_name.trim().length < 2) return setError("Enter the worker's full name.")
     if (password.length < 8) return setError('Password must be at least 8 characters.')

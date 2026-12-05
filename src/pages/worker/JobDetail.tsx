@@ -262,7 +262,7 @@ export default function WorkerJobDetail() {
           )}
           {before.length === 0 && <Notice tone="warn">Step 1: submit at least one before-work photo above. Step 2: press START JOB.</Notice>}
           <button className="btn btn-primary btn-lg" disabled={busy || before.length === 0} onClick={() => void startJob()}>
-            {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />} START JOB
+            {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />} {busy ? 'STARTING… (getting your location)' : 'START JOB'}
           </button>
 
           <button className="w-full text-center text-sm font-semibold text-bad underline-offset-2 hover:underline" onClick={() => { setReporting(!reporting); setOutcome('unable_to_complete') }}>

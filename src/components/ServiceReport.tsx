@@ -159,7 +159,6 @@ export function ServiceReportForm({ assignment, onSaved }: { assignment: Assignm
 
   return (
     <div className="space-y-4" data-testid="service-report-form">
-      {error && <ErrorBox>{error}</ErrorBox>}
       <Field label="Areas treated">
         <textarea className="input min-h-[72px]" value={areas} onChange={(e) => setAreas(e.target.value)} placeholder="Kitchen, store room, drains…" />
       </Field>
@@ -220,6 +219,7 @@ export function ServiceReportForm({ assignment, onSaved }: { assignment: Assignm
         </div>
       </div>
 
+      {error && <ErrorBox>{error}</ErrorBox>}
       <button type="button" className="btn btn-primary btn-lg !min-h-[52px] !text-base" disabled={busy} onClick={() => void save()}>
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5" />} {existing ? 'Update service report' : 'Save service report'}
       </button>

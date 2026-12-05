@@ -69,7 +69,7 @@ export function WorkerJobCard({
             {job.instructions && <p className="rounded-lg bg-white/10 px-3 py-2 text-sm text-white/85">{job.instructions}</p>}
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <button className="btn min-h-[48px] border border-white/30 bg-white/10 text-white hover:bg-white/20" onClick={onViewLocation}>
+            <button className="btn min-h-[48px] whitespace-nowrap border border-white/30 bg-white/10 text-white hover:bg-white/20" onClick={onViewLocation}>
               <MapPin className="h-4 w-4" /> View Location
             </button>
             <Link to={main.to} className="btn min-h-[48px] bg-brand-light text-deep hover:bg-white">
@@ -122,7 +122,7 @@ export function WorkerJobCard({
 
       {actions ? (
         <div className="grid grid-cols-2 gap-3 border-t border-line bg-black/[0.02] p-3">
-          <button className="btn btn-secondary min-h-[48px]" onClick={onViewLocation}>
+          <button className="btn btn-secondary min-h-[48px] whitespace-nowrap" onClick={onViewLocation}>
             <MapPin className="h-4 w-4" /> View Location
           </button>
           <Link to={main.to} className="btn btn-primary min-h-[48px]">

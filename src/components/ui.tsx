@@ -1,4 +1,4 @@
-import { cloneElement, createContext, isValidElement, useCallback, useContext, useId, useState } from 'react'
+import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, ClipboardList, Eye, Inbox, Info, Navigation, Play, Repeat, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -58,8 +58,13 @@ export function SeriesBadge({ no, total }: { no: number | null; total: number | 
 }
 
 export function ErrorBox({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // A message that appears off-screen (a long form on a phone) looks like "nothing happened", so bring it into view.
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [])
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-bad">
+    <div ref={ref} role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-bad">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <div>{children}</div>
     </div>
