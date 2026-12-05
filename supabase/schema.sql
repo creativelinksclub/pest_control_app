@@ -211,6 +211,12 @@ returns void language sql security definer set search_path = public as $$
 $$;
 
 -- ---------- Row Level Security ---------------------------------------
+-- Indexes on foreign keys that are not indexed yet (keeps joins and deletes fast as the history grows).
+create index if not exists job_photos_worker_idx on job_photos (worker_id);
+create index if not exists job_updates_actor_idx on job_updates (actor_id);
+create index if not exists notifications_assignment_idx on notifications (assignment_id);
+create index if not exists service_reports_worker_idx on service_reports (worker_id);
+
 alter table profiles enable row level security;
 alter table supervisors enable row level security;
 alter table workers enable row level security;
@@ -302,6 +308,8 @@ create policy attendance_select on attendance for select to authenticated using 
 -- Clients can only read, add photos, and mark their own notifications as read.
 -- Every other change goes through the RPCs below (which also write the audit trail).
 revoke all on all tables in schema public from anon, authenticated;
+-- The server side (Edge Functions and scripts/admin.mjs) uses the service_role and needs normal table access.
+grant select, insert, update, delete on all tables in schema public to service_role;
 grant select on profiles, supervisors, workers, assignments, job_updates, job_photos, notifications,
   customers, service_reports, attendance to authenticated;
 grant insert (assignment_id, worker_id, file_path, category, remarks) on job_photos to authenticated;
@@ -800,6 +808,7 @@ grant execute on function public.worker_save_service_report(uuid, jsonb, text, t
 grant execute on function public.worker_check_in(date, double precision, double precision) to authenticated;
 grant execute on function public.worker_check_out(date, double precision, double precision) to authenticated;
 grant execute on function public.request_password_reset(text) to anon, authenticated;
+grant execute on all functions in schema public to service_role;
 -- log_update, notify and notify_upcoming_assignments are internal (not callable from the browser).
 
 -- ---------- Private photo storage ------------------------------------

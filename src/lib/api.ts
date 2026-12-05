@@ -212,26 +212,38 @@ export interface NewWorker {
   password: string
 }
 
-/** Creates a worker login under the signed-in supervisor. Runs in the `create-worker` Edge Function, because it needs the service-role key. */
-export async function createWorker(w: NewWorker): Promise<void> {
-  const { data, error } = await supabase.functions.invoke('create-worker', { body: w })
+/** Calls an Edge Function and turns any failure into a readable message. */
+async function callFunction(name: string, body: unknown, fallback: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke(name, { body: body as Record<string, unknown> })
   if (error) {
-    let message = 'Could not add the worker. Please try again.'
+    let message = fallback
     const ctx = (error as { context?: Response }).context
     if (ctx && typeof ctx.json === 'function') {
       try {
-        const body = (await ctx.json()) as { error?: string }
-        if (body.error) message = body.error
+        const b = (await ctx.json()) as { error?: string }
+        if (b.error) message = b.error
       } catch {
         /* keep the generic message */
       }
     } else if ((error as { message?: string }).message?.includes('Failed to send')) {
-      message = 'The add-worker service is not reachable. Check that the create-worker function is deployed.'
+      message = `The ${name} service is not reachable. Check that the ${name} function is deployed.`
     }
     throw new Error(message)
   }
-  const body = data as { error?: string } | null
-  if (body?.error) throw new Error(body.error)
+  const b = data as { error?: string } | null
+  if (b?.error) throw new Error(b.error)
+}
+
+/** Creates a worker login under the signed-in supervisor. Runs in the `create-worker` Edge Function, because it needs the service-role key. */
+export async function createWorker(w: NewWorker): Promise<void> {
+  await callFunction('create-worker', w, 'Could not add the worker. Please try again.')
+}
+
+export type WorkerAction = 'reset_password' | 'deactivate' | 'reactivate'
+
+/** Resets a worker's password, or deactivates / reactivates the worker. Runs in the `manage-worker` Edge Function. */
+export async function manageWorker(workerId: string, action: WorkerAction, password?: string): Promise<void> {
+  await callFunction('manage-worker', { worker_id: workerId, action, password }, 'Could not update the worker. Please try again.')
 }
 
 /* ---------- task types ---------- */

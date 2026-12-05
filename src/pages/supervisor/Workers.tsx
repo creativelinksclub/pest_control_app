@@ -4,16 +4,10 @@ import { Link } from 'react-router-dom'
 import { CheckCircle2, ChevronRight, Copy, Phone, RefreshCw, UserPlus } from 'lucide-react'
 import { createWorker, listAssignments, listAttendance, listMyWorkers } from '../../lib/api'
 import { useAsync } from '../../lib/hooks'
+import { tempPassword } from '../../lib/password'
 import { useRefreshOnNotification } from '../../lib/notifications'
 import { fmtClock, todayISO } from '../../lib/format'
 import { Avatar, EmptyState, ErrorBox, Field, Modal, PageHeader, Spinner, useToast } from '../../components/ui'
-
-/** Easy to read out loud: no 0/O, 1/l/I. */
-function tempPassword(): string {
-  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  const bytes = crypto.getRandomValues(new Uint8Array(10))
-  return Array.from(bytes, (b) => chars[b % chars.length]).join('') + '#7'
-}
 
 const EMPTY = { employee_id: '', full_name: '', phone: '' }
 

@@ -487,6 +487,7 @@ export function createClient(_url: string, _key: string) {
         const id = email.split('@')[0]
         const prof = DB().profiles.find((p) => p.employee_id.toLowerCase() === id)
         if (!prof || DB().passwords[id] !== password) return { data: { user: null, session: null }, error: ERR('Invalid login credentials') }
+        if (!prof.active) return { data: { user: null, session: null }, error: ERR('User is banned') }
         session = { user: { id: prof.id } }
         return { data: { user: { id: prof.id }, session: { user: { id: prof.id }, access_token: 'mock-token' } }, error: null }
       },
@@ -512,6 +513,29 @@ export function createClient(_url: string, _key: string) {
       async invoke(name: string, opts: { body: Row }) {
         await new Promise((r) => setTimeout(r, 120))
         const fail = (status: number, error: string) => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status, json: async () => ({ error }) } } })
+        if (name === 'manage-worker') {
+          // Mirrors supabase/functions/manage-worker (the real logic is unit-tested in test/fn).
+          const sm = me()
+          if (!sm) return fail(401, 'Please sign in again.')
+          if (sm.role !== 'supervisor') return fail(403, 'Only supervisors can manage workers.')
+          const mb = opts.body as { worker_id: string; action: string; password?: string }
+          const link = DB().workers.find((w) => w.profile_id === mb.worker_id && w.supervisor_id === sm.id)
+          const target = link ? DB().profiles.find((p) => p.id === mb.worker_id) : null
+          if (!target) return fail(403, 'This worker is not on your team.')
+          if (mb.action === 'reset_password') {
+            if (String(mb.password ?? '').length < 8) return fail(400, 'Password must be 8 to 72 characters.')
+            DB().passwords[target.employee_id.toLowerCase()] = mb.password!
+          } else if (mb.action === 'deactivate') {
+            if (!target.active) return fail(409, 'This worker is already deactivated.')
+            if (DB().assignments.some((a) => a.worker_id === target.id && ['assigned', 'on_the_way', 'in_progress'].includes(a.status))) return fail(409, 'This worker still has open jobs. Cancel or finish them first, then deactivate.')
+            target.active = false
+          } else if (mb.action === 'reactivate') {
+            if (target.active) return fail(409, 'This worker is already active.')
+            target.active = true
+          } else return fail(400, 'Invalid request.')
+          commit()
+          return { data: { ok: true, action: mb.action, employee_id: target.employee_id }, error: null }
+        }
         if (name !== 'create-worker') return fail(404, 'Function not found')
         const m = me()
         if (!m) return fail(401, 'Please sign in again.')

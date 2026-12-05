@@ -1627,25 +1627,25 @@
  },
  {
   "group": "Real-life scenarios (database)",
-  "name": "supervisor 'today' query over 20k jobs is fast (36 ms)",
+  "name": "supervisor 'today' query over 20k jobs is fast (41 ms)",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Real-life scenarios (database)",
-  "name": "worker's open-jobs query over 20k jobs is fast (189 ms)",
+  "name": "worker's open-jobs query over 20k jobs is fast (122 ms)",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Real-life scenarios (database)",
-  "name": "supervisor list (newest 500) over 20k jobs is fast (164 ms)",
+  "name": "supervisor list (newest 500) over 20k jobs is fast (130 ms)",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Real-life scenarios (database)",
-  "name": "the reminder job over 20k jobs finishes quickly (44 ms)",
+  "name": "the reminder job over 20k jobs finishes quickly (48 ms)",
   "pass": true,
   "detail": ""
  }
