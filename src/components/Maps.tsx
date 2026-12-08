@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import { Link2, Loader2, Search } from 'lucide-react'
-import { isShortMapLink, parseMapLink } from '../lib/maplink'
+import { isGoogleShortLink, isShortMapLink, parseMapLink } from '../lib/maplink'
+import { resolveMapLink } from '../lib/api'
 import { markerIcon, TILE_ATTRIBUTION, TILE_URL } from '../lib/leafletIcon'
 
 export interface LatLng {
@@ -105,15 +106,28 @@ export function MapPicker({ value, onChange }: { value: LatLng | null; onChange:
   }
 
   const [link, setLink] = useState('')
-  const useLink = () => {
+  const [linkBusy, setLinkBusy] = useState(false)
+  const useLink = async () => {
     setMsg('')
-    if (!link.trim()) return
-    const p = parseMapLink(link)
+    const text = link.trim()
+    if (!text || linkBusy) return
+    let p = parseMapLink(text)
+    if (!p && isGoogleShortLink(text)) {
+      setLinkBusy(true)
+      try {
+        p = await resolveMapLink(text)
+      } catch (e) {
+        setMsg(`${e instanceof Error ? e.message : 'Could not open that link.'} You can also paste the full link from the address bar, or drag the pin.`)
+        setLinkBusy(false)
+        return
+      }
+      setLinkBusy(false)
+    }
     if (p) {
       jump(p.lat, p.lng)
       setLink('')
       setMsg('Pin placed from the link. Check it on the map and drag to fine-tune.')
-    } else if (isShortMapLink(link)) {
+    } else if (isShortMapLink(text)) {
       setMsg('Short links hide the location. Open the link, then copy the full address-bar link (or the "lat, lng" numbers) and paste that instead.')
     } else {
       setMsg('Could not find a location in that link. Paste a Google Maps, OpenStreetMap or Apple Maps link, or "latitude, longitude".')
@@ -157,8 +171,8 @@ export function MapPicker({ value, onChange }: { value: LatLng | null; onChange:
             }
           }}
         />
-        <button type="button" className="btn btn-secondary whitespace-nowrap" onClick={useLink}>
-          <Link2 className="h-4 w-4" /> Use link
+        <button type="button" className="btn btn-secondary whitespace-nowrap" onClick={useLink} disabled={linkBusy}>
+          <Link2 className="h-4 w-4" /> {linkBusy ? 'Opening…' : 'Use link'}
         </button>
       </div>
       <div ref={el} style={{ height: 320 }} className="w-full overflow-hidden rounded-xl border border-slate-200" />

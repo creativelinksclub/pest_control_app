@@ -213,7 +213,7 @@ export interface NewWorker {
 }
 
 /** Calls an Edge Function and turns any failure into a readable message. */
-async function callFunction(name: string, body: unknown, fallback: string): Promise<void> {
+async function callFunction(name: string, body: unknown, fallback: string): Promise<unknown> {
   const { data, error } = await supabase.functions.invoke(name, { body: body as Record<string, unknown> })
   if (error) {
     let message = fallback
@@ -232,6 +232,14 @@ async function callFunction(name: string, body: unknown, fallback: string): Prom
   }
   const b = data as { error?: string } | null
   if (b?.error) throw new Error(b.error)
+  return data
+}
+
+/** Opens a Google short link (maps.app.goo.gl, share.google) and returns its coordinates. Runs in the `resolve-map-link` Edge Function. */
+export async function resolveMapLink(url: string): Promise<{ lat: number; lng: number }> {
+  const d = (await callFunction('resolve-map-link', { url }, 'Could not open that link. Paste the full link from the address bar instead.')) as { lat?: number; lng?: number } | null
+  if (typeof d?.lat !== 'number' || typeof d?.lng !== 'number') throw new Error('Could not find a location in that link.')
+  return { lat: d.lat, lng: d.lng }
 }
 
 /** Creates a worker login under the signed-in supervisor. Runs in the `create-worker` Edge Function, because it needs the service-role key. */

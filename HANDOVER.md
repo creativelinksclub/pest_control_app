@@ -35,5 +35,5 @@ Keep the logins for these three in a password manager. Do not share the Supabase
 ## If something stops working
 1. The site does not load: check Cloudflare Pages, then Deployments, for a failed build.
 2. Everyone gets "Incorrect Employee ID or password": the Supabase project is probably paused. Restore it in the Supabase dashboard.
-3. Adding a worker fails: open Supabase, then Edge Functions, and check that `create-worker`, `manage-worker` and `manage-supervisor` are listed as active, and that the secret `EMPLOYEE_EMAIL_DOMAIN` still exists.
+3. Adding a worker fails: open Supabase, then Edge Functions, and check that `create-worker`, `manage-worker` and `manage-supervisor` and `resolve-map-link` are listed as active, and that the secret `EMPLOYEE_EMAIL_DOMAIN` still exists.
 4. Reminders stop: Supabase, then Database, then Cron jobs, should list `job-reminders` as active.

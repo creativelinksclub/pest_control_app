@@ -48,3 +48,8 @@ export function parseMapLink(input: string): LatLngPoint | null {
 export function isShortMapLink(input: string): boolean {
   return /(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|bit\.ly|tinyurl\.com|t\.co|share\.google)/i.test(input)
 }
+
+/** Google short links (including the ones from the Share button) can be opened by the resolve-map-link function. */
+export function isGoogleShortLink(input: string): boolean {
+  return /(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|share\.google)/i.test(input)
+}

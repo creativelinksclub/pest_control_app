@@ -77,6 +77,12 @@ A **main supervisor** (an account created with the admin script or SQL, not from
 supabase functions deploy manage-supervisor
 ```
 
+**Short map links.** The "Use link" button on the assign screen also accepts Google short links (`maps.app.goo.gl`, and the `share.google` links from the Share button). A browser cannot open those, so the `resolve-map-link` Edge Function follows the redirects and reads the coordinates. It only works for signed-in supervisors and only ever fetches Google addresses:
+
+```bash
+supabase functions deploy resolve-map-link
+```
+
 The database side (the `supervisors.created_by` column and the `is_main_supervisor` and `list_added_supervisors` functions) is in `supabase/schema.sql`; run the whole file again on an existing project, it is safe to repeat.
 
 ## How the rules are enforced (server side, not just in the UI)
