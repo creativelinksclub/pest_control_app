@@ -92,8 +92,8 @@ export interface AssignmentInput {
   customer: string
   customerPhone: string
   address: string
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
   date: string
   time: string
   instructions: string
@@ -244,6 +244,39 @@ export type WorkerAction = 'reset_password' | 'deactivate' | 'reactivate'
 /** Resets a worker's password, or deactivates / reactivates the worker. Runs in the `manage-worker` Edge Function. */
 export async function manageWorker(workerId: string, action: WorkerAction, password?: string): Promise<void> {
   await callFunction('manage-worker', { worker_id: workerId, action, password }, 'Could not update the worker. Please try again.')
+}
+
+/* ---------- supervisor accounts (main supervisors only) ---------- */
+export interface AddedSupervisor {
+  profile_id: string
+  employee_id: string
+  full_name: string
+  phone: string | null
+  active: boolean
+  worker_count: number
+  open_jobs: number
+}
+
+/** True when the signed-in supervisor may add other supervisors (they were not added from the app themselves). */
+export async function isMainSupervisor(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_main_supervisor')
+  fail(error)
+  return data === true
+}
+
+export async function listAddedSupervisors(): Promise<AddedSupervisor[]> {
+  const { data, error } = await supabase.rpc('list_added_supervisors')
+  fail(error)
+  return (data ?? []) as unknown as AddedSupervisor[]
+}
+
+export async function createSupervisor(s: NewWorker): Promise<void> {
+  await callFunction('manage-supervisor', { action: 'create', ...s }, 'Could not add the supervisor. Please try again.')
+}
+
+/** Resets a supervisor's password, or deactivates / reactivates them. Runs in the `manage-supervisor` Edge Function. */
+export async function manageSupervisor(supervisorId: string, action: WorkerAction, password?: string): Promise<void> {
+  await callFunction('manage-supervisor', { action, supervisor_id: supervisorId, password }, 'Could not update the supervisor. Please try again.')
 }
 
 /* ---------- task types ---------- */

@@ -51,6 +51,7 @@ export default function JobReview() {
   const { a, photos, updates } = data
   const before = photos.filter((p) => p.category === 'BEFORE')
   const after = photos.filter((p) => p.category === 'AFTER')
+  const hasPin = a.latitude != null && a.longitude != null
 
   const review = a.status === 'awaiting_review'
   const canFlag = a.status !== 'cancelled'
@@ -128,6 +129,8 @@ export default function JobReview() {
             value={
               a.start_latitude == null || a.start_longitude == null
                 ? a.started_at ? 'No GPS captured' : '—'
+                : a.latitude == null || a.longitude == null
+                ? 'GPS captured (no location pinned for this job)'
                 : `${distanceKm(a.start_latitude, a.start_longitude, a.latitude, a.longitude).toFixed(2)} km from the job site`
             }
           />
@@ -146,10 +149,12 @@ export default function JobReview() {
         {a.cancelled_at && <div className="mt-4"><Notice tone="bad">Cancelled {fmtDateTime(a.cancelled_at)}{a.cancel_reason ? `: ${a.cancel_reason}` : ''}</Notice></div>}
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button className="btn btn-secondary" onClick={() => setShowMap(!showMap)}>
-            <MapPin className="h-4 w-4" /> {showMap ? 'Hide map' : 'Show map'}
-          </button>
-          <a className="btn btn-secondary" href={mapsDirectionsUrl(a.latitude, a.longitude)} target="_blank" rel="noreferrer">
+          {hasPin && (
+            <button className="btn btn-secondary" onClick={() => setShowMap(!showMap)}>
+              <MapPin className="h-4 w-4" /> {showMap ? 'Hide map' : 'Show map'}
+            </button>
+          )}
+          <a className="btn btn-secondary" href={mapsDirectionsUrl(a.latitude, a.longitude, a.address)} target="_blank" rel="noreferrer">
             Open in Google Maps
           </a>
           {editable && (
@@ -158,24 +163,28 @@ export default function JobReview() {
             </Link>
           )}
         </div>
-        {showMap && <div className="mt-4"><MapView lat={a.latitude} lng={a.longitude} /></div>}
+        {showMap && hasPin && <div className="mt-4"><MapView lat={a.latitude!} lng={a.longitude!} /></div>}
       </div>
 
-      {/* Before / After side by side */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-            <Camera className="h-5 w-5 text-brand" /> Before Work <span className="text-sm font-normal text-muted">({before.length})</span>
-          </h2>
-          <PhotoGallery photos={before} category="BEFORE" emptyText="No before-work photos submitted." />
-        </section>
-        <section className="card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-            <Camera className="h-5 w-5 text-ok" /> After Work <span className="text-sm font-normal text-muted">({after.length})</span>
-          </h2>
-          <PhotoGallery photos={after} category="AFTER" emptyText="No after-work photos submitted yet." />
-        </section>
-      </div>
+      {/* Photos. Before-work photos are no longer taken; older jobs may still have some, so they are shown when present. */}
+      {(before.length > 0 || after.length > 0 || !a.outcome || a.outcome === 'completed') && (
+        <div className={`grid gap-5 ${before.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+          {before.length > 0 && (
+            <section className="card p-5">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+                <Camera className="h-5 w-5 text-brand" /> Before Work <span className="text-sm font-normal text-muted">({before.length})</span>
+              </h2>
+              <PhotoGallery photos={before} category="BEFORE" emptyText="" />
+            </section>
+          )}
+          <section className="card p-5">
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+              <Camera className="h-5 w-5 text-ok" /> After Work <span className="text-sm font-normal text-muted">({after.length})</span>
+            </h2>
+            <PhotoGallery photos={after} category="AFTER" emptyText="No after-work photos submitted yet." />
+          </section>
+        </div>
+      )}
 
       {(a.outcome === 'completed' || a.status === 'in_progress') && (
         <section className="card p-5">
@@ -242,7 +251,7 @@ export default function JobReview() {
 
       {confirm === 'approve' && (
         <Modal title="Approve this job?" onClose={() => setConfirm(null)}>
-          <p className="text-sm text-muted">The worker is notified and the job is marked Completed. You have reviewed {before.length} before and {after.length} after photo(s).</p>
+          <p className="text-sm text-muted">The worker is notified and the job is marked Completed. You have reviewed {after.length} after-work photo(s).</p>
           <div className="mt-4 flex justify-end gap-2">
             <button className="btn btn-secondary" onClick={() => setConfirm(null)}>
               <XCircle className="h-4 w-4" /> Not yet

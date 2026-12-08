@@ -101,8 +101,10 @@ export function splitTaskType(t: string): { type: string; note: string } {
   return m ? { type: OTHER_TYPE, note: m[1] } : { type: t, note: '' }
 }
 
-export function mapsDirectionsUrl(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+/** Directions to the pinned spot, or a Google Maps search for the address when no location was pinned. */
+export function mapsDirectionsUrl(lat: number | null, lng: number | null, address?: string): string {
+  if (lat != null && lng != null) return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address ?? '')}`
 }
 
 export const REPEAT_LABEL: Record<RepeatOption, string> = {

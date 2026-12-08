@@ -43,7 +43,7 @@ export default function WorkerJobDetail() {
   }, [id])
   useRefreshOnNotification(reload, id)
 
-  // Arriving from a card's "Start Job" button: go straight to the before-photos step and START JOB button.
+  // Arriving from a card's "Start Job" button: go straight to the START JOB button.
   const [params] = useSearchParams()
   const startRef = useRef<HTMLElement | null>(null)
   const wantsStart = params.get('start') === '1'
@@ -65,9 +65,9 @@ export default function WorkerJobDetail() {
   }
 
   const a: Assignment = data.a
-  const before = data.photos.filter((p) => p.category === 'BEFORE')
   const after = data.photos.filter((p) => p.category === 'AFTER')
   const notStarted = a.status === 'assigned' || a.status === 'on_the_way'
+  const hasPin = a.latitude != null && a.longitude != null
   const inProgress = a.status === 'in_progress'
 
   const run = async (fn: () => Promise<void>, okMsg?: string) => {
@@ -88,7 +88,9 @@ export default function WorkerJobDetail() {
     run(async () => {
       const gps = await getGps() // optional
       await rpc('worker_start_job', { p_id: a.id, p_lat: gps?.lat ?? null, p_lng: gps?.lng ?? null })
-    }, 'Before-work photos submitted. Your job has started.')
+      setOutcome('completed')
+      setReporting(false)
+    }, 'Your job has started.')
 
   const submitOutcome = () =>
     run(async () => {
@@ -102,44 +104,48 @@ export default function WorkerJobDetail() {
   const canComplete = outcome !== 'completed' || (after.length > 0 && hasReport)
   const needRemarks = outcome !== 'completed' && !remarks.trim()
 
-  const completionForm = (allowCompleted: boolean) => {
+  /** Work Status buttons. A job that could not be done (for example, no one was home) never needs photos or a service report. */
+  const statusPicker = (allowCompleted: boolean) => {
     const options = allowCompleted ? OUTCOMES : OUTCOMES.filter((o) => o !== 'completed')
     return (
-      <div className="space-y-4">
-        <div>
-          <p className="label">Work Status</p>
-          <div className="grid grid-cols-2 gap-2">
-            {options.map((o) => (
-              <button
-                key={o}
-                type="button"
-                onClick={() => setOutcome(o)}
-                className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${
-                  outcome === o ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:bg-slate-50'
-                }`}
-              >
-                {OUTCOME_LABEL[o]}
-              </button>
-            ))}
-          </div>
+      <div>
+        <p className="label">Work Status</p>
+        <div className="grid grid-cols-2 gap-2">
+          {options.map((o) => (
+            <button
+              key={o}
+              type="button"
+              onClick={() => setOutcome(o)}
+              className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                outcome === o ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:bg-slate-50'
+              }`}
+            >
+              {OUTCOME_LABEL[o]}
+            </button>
+          ))}
         </div>
-        <div>
-          <label htmlFor="work-remarks" className="label">Work Remarks {outcome === 'completed' ? '(optional)' : '(required – explain what happened)'}</label>
-          <textarea id="work-remarks" className="input min-h-[90px]" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Anything your supervisor should know" />
-        </div>
-        {outcome === 'completed' && after.length === 0 && (
-          <Notice tone="warn">After-work photos are required. Take and submit at least one photo above before completing the job.</Notice>
-        )}
-        {outcome === 'completed' && after.length > 0 && !hasReport && (
-          <Notice tone="warn">Save the service report above (areas treated and chemicals used) before completing the job.</Notice>
-        )}
-        <button className="btn btn-success btn-lg" disabled={busy || !canComplete || needRemarks || (outcome === 'completed' && !allowCompleted)} onClick={() => void submitOutcome()}>
-          {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />}
-          {outcome === 'completed' ? 'COMPLETE JOB' : 'SUBMIT REPORT'}
-        </button>
       </div>
     )
   }
+
+  const completionForm = (allowCompleted: boolean) => (
+    <div className="space-y-4">
+      <div>
+        <label htmlFor="work-remarks" className="label">Work Remarks {outcome === 'completed' ? '(optional)' : '(required – explain what happened)'}</label>
+        <textarea id="work-remarks" className="input min-h-[90px]" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Anything your supervisor should know" />
+      </div>
+      {outcome === 'completed' && after.length === 0 && (
+        <Notice tone="warn">After-work photos are required. Take and submit at least one photo above before completing the job.</Notice>
+      )}
+      {outcome === 'completed' && after.length > 0 && !hasReport && (
+        <Notice tone="warn">Save the service report above (areas treated and chemicals used) before completing the job.</Notice>
+      )}
+      <button className="btn btn-success btn-lg" disabled={busy || !canComplete || needRemarks || (outcome === 'completed' && !allowCompleted)} onClick={() => void submitOutcome()}>
+        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />}
+        {outcome === 'completed' ? 'COMPLETE JOB' : 'SUBMIT REPORT'}
+      </button>
+    </div>
+  )
 
   return (
     <div className="space-y-5">
@@ -197,17 +203,19 @@ export default function WorkerJobDetail() {
         )}
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <button className="btn btn-secondary min-h-[48px]" onClick={() => setShowMap(!showMap)}>
-            <MapPin className="h-4 w-4" /> {showMap ? 'Hide Map' : 'View Location'}
-          </button>
-          <a className="btn btn-primary min-h-[48px]" href={mapsDirectionsUrl(a.latitude, a.longitude)} target="_blank" rel="noreferrer">
+          {hasPin && (
+            <button className="btn btn-secondary min-h-[48px]" onClick={() => setShowMap(!showMap)}>
+              <MapPin className="h-4 w-4" /> {showMap ? 'Hide Map' : 'View Location'}
+            </button>
+          )}
+          <a className={`btn btn-primary min-h-[48px] ${hasPin ? '' : 'col-span-2'}`} href={mapsDirectionsUrl(a.latitude, a.longitude, a.address)} target="_blank" rel="noreferrer">
             <Navigation className="h-4 w-4" /> Directions
           </a>
         </div>
-        {showMap && (
+        {showMap && hasPin && (
           <div className="mt-4">
-            <MapView lat={a.latitude} lng={a.longitude} />
-            <a className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand" href={mapsDirectionsUrl(a.latitude, a.longitude)} target="_blank" rel="noreferrer">
+            <MapView lat={a.latitude!} lng={a.longitude!} />
+            <a className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand" href={mapsDirectionsUrl(a.latitude, a.longitude, a.address)} target="_blank" rel="noreferrer">
               Open in Google Maps <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -215,7 +223,7 @@ export default function WorkerJobDetail() {
       </div>
 
       {!['cancelled', 'issue_reported'].includes(a.status) && (
-        <JobSteps before={before.length > 0} started={!!a.started_at} after={after.length > 0} report={!!data.report} finished={a.status === 'awaiting_review' || a.status === 'completed'} />
+        <JobSteps started={!!a.started_at} after={after.length > 0} report={!!data.report} finished={a.status === 'awaiting_review' || a.status === 'completed'} />
       )}
 
       {error && <ErrorBox>{error}</ErrorBox>}
@@ -238,61 +246,59 @@ export default function WorkerJobDetail() {
         </Notice>
       )}
 
-      {/* BEFORE WORK */}
-      {(notStarted || before.length > 0) && (
-        <section ref={startRef} className="card scroll-mt-20 space-y-4 p-5">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Camera className="h-5 w-5 text-brand" /> Before Work Photos
-            </h2>
-            {notStarted && <p className="mt-1 text-sm text-muted">Take photos of the site before starting the pest-control treatment.</p>}
-          </div>
-          <PhotoGallery photos={before} category="BEFORE" emptyText="No before-work photos submitted yet." />
-          {notStarted && <PhotoCapture assignmentId={a.id} workerId={profile.id} category="BEFORE" onSubmitted={reload} />}
-        </section>
-      )}
-
       {/* START JOB */}
       {notStarted && (
-        <section className="space-y-3">
+        <section ref={startRef} className="scroll-mt-20 space-y-3">
           {a.status === 'assigned' && (
             <button className="btn btn-secondary btn-lg !text-base" disabled={busy} onClick={() => void run(() => rpc('worker_on_the_way', { p_id: a.id }), 'Status updated: On the Way')}>
               <Navigation className="h-5 w-5" /> I'm On the Way
             </button>
           )}
-          {before.length === 0 && <Notice tone="warn">Step 1: submit at least one before-work photo above. Step 2: press START JOB.</Notice>}
-          <button className="btn btn-primary btn-lg" disabled={busy || before.length === 0} onClick={() => void startJob()}>
+          <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => void startJob()}>
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />} {busy ? 'STARTING… (getting your location)' : 'START JOB'}
           </button>
 
           <button className="w-full text-center text-sm font-semibold text-bad underline-offset-2 hover:underline" onClick={() => { setReporting(!reporting); setOutcome('unable_to_complete') }}>
             {reporting ? 'Cancel report' : "Can't do this job? Report a problem"}
           </button>
-          {reporting && <div className="card p-5">{completionForm(false)}</div>}
+          {reporting && (
+            <div className="card space-y-4 p-5">
+              {statusPicker(false)}
+              {completionForm(false)}
+            </div>
+          )}
         </section>
       )}
 
-      {/* AFTER WORK + completion */}
+      {/* In progress: pick the work status first. Photos and the service report are only for finished work. */}
       {inProgress && (
         <section className="card space-y-4 p-5">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Camera className="h-5 w-5 text-brand" /> After Work Photos
-            </h2>
-            <p className="mt-1 text-sm text-muted">Take photos of the completed work before leaving the site.</p>
-          </div>
-          <PhotoGallery photos={after} category="AFTER" emptyText="No after-work photos submitted yet." />
-          <PhotoCapture assignmentId={a.id} workerId={profile.id} category="AFTER" onSubmitted={reload} />
-          <hr className="border-slate-100" />
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <ClipboardCheck className="h-5 w-5 text-brand" /> Service Report
-            </h2>
-            <p className="mt-1 text-sm text-muted">Record what was treated and used. The customer can sign on your phone.</p>
-          </div>
-          <ServiceReportForm assignment={a} onSaved={reload} />
-          <hr className="border-slate-100" />
-          <h3 className="text-base font-semibold">Work Completion</h3>
+          {statusPicker(true)}
+          {outcome === 'completed' ? (
+            <>
+              <hr className="border-slate-100" />
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <Camera className="h-5 w-5 text-brand" /> After Work Photos
+                </h2>
+                <p className="mt-1 text-sm text-muted">Take photos of the completed work before leaving the site.</p>
+              </div>
+              <PhotoGallery photos={after} category="AFTER" emptyText="No after-work photos submitted yet." />
+              <PhotoCapture assignmentId={a.id} workerId={profile.id} category="AFTER" onSubmitted={reload} />
+              <hr className="border-slate-100" />
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <ClipboardCheck className="h-5 w-5 text-brand" /> Service Report
+                </h2>
+                <p className="mt-1 text-sm text-muted">Record what was treated and used. The customer can sign on your phone.</p>
+              </div>
+              <ServiceReportForm assignment={a} onSaved={reload} />
+              <hr className="border-slate-100" />
+              <h3 className="text-base font-semibold">Work Completion</h3>
+            </>
+          ) : (
+            <p className="text-sm text-muted">No photos or service report are needed. Add a note so your supervisor knows what happened.</p>
+          )}
           {completionForm(true)}
         </section>
       )}

@@ -135,6 +135,9 @@ const addJob = (o) => mutate((db, o) => {
     must((await dbOf()).assignments.find((a) => a.id === id).status === 'on_the_way', 'status not saved')
   })
   await t(42, 'A text file or PDF is not accepted as a site photo, and the worker is told why', async () => {
+    const tid = (await dbOf()).assignments.find((a) => a.customer_name === 'TodayCo').id
+    await mutate((db, id) => { const a = db.assignments.find((x) => x.id === id); a.status = 'in_progress'; a.started_at = new Date().toISOString() }, tid)
+    await go(wrk, '/worker'); await go(wrk, '/worker/jobs/' + tid); await see(W.getByRole('heading', { name: /After Work Photos/ }))
     await W.locator('input[type=file][multiple]').first().setInputFiles(['/tmp/photos/notes.txt', '/tmp/photos/fake.pdf'])
     await see(W.getByText(/skipped because they are not photos/))
     must((await W.getByRole('button', { name: /Submit.*Photo/i }).count()) === 0 || await W.getByRole('button', { name: /Submit.*Photo/i }).first().isDisabled(), 'could submit a non-image')
@@ -142,8 +145,8 @@ const addJob = (o) => mutate((db, o) => {
     await see(W.getByText(/not a photo/))
   })
   await t(52, 'Double-tapping START JOB starts the job once', async () => {
-    const id = (await dbOf()).assignments.find((a) => a.customer_name === 'TodayCo').id
-    await mutate((db, id) => { db.job_photos.push({ id: 'ph' + id, assignment_id: id, worker_id: 'w2', file_path: id + '/before/x.jpg', category: 'BEFORE', remarks: null, uploaded_at: new Date().toISOString() }) }, id)
+    await addJob({ worker: 'w2', dayOffset: 0, task: 'Ant Treatment', customer: 'DoubleTapCo', address: 'Double Tap Road' })
+    const id = (await dbOf()).assignments.find((a) => a.customer_name === 'DoubleTapCo').id
     await go(wrk, '/worker'); await go(wrk, '/worker/jobs/' + id); await see(W.getByRole('button', { name: /START JOB/ }))
     await W.getByRole('button', { name: /START JOB/ }).dblclick(); await sleep(1200)
     const d = await dbOf()
@@ -160,6 +163,64 @@ const addJob = (o) => mutate((db, o) => {
     await see(S.getByText(/Assignment cancelled/)); await sleep(1500)
     await see(W.getByText(/cancelled/i).first())
     must((await W.getByRole('button', { name: /START JOB/ }).count()) === 0, 'can still start a cancelled job')
+  })
+
+  console.log('\n== Optional map location and "no one at home" ==')
+  const relogin = async (role, id, pw) => {
+    await go(wrk, '/'); await sleep(800)
+    if (!(await wrk.evaluate(() => document.body.innerText)).includes('Welcome')) await logout(wrk, W, '/worker')
+    await login(wrk, W, role, id, pw); await see(W.getByRole('heading', { name: /Good/ }))
+  }
+  let nopin
+  await t(90, 'A supervisor can assign a job without a map location', async () => {
+    await go(sup, '/supervisor/assign'); await see(S.getByRole('heading', { name: 'Assign Task' }))
+    await S.getByLabel('Select Worker').selectOption({ label: 'Ravi Kumar (W001)' })
+    await S.getByLabel('Customer / Site Name').fill('NoPinCo'); await S.getByLabel('Customer Phone').fill('9845012345')
+    await S.getByLabel('Work Address').fill('No Pin Lane 5, Bengaluru')
+    await S.getByLabel('Reporting Time').fill('17:00')
+    await see(S.getByText('Work Location (optional)'))
+    await S.getByRole('button', { name: 'Submit Assignment' }).click()
+    await see(S.getByText(/Task assigned to Ravi Kumar/))
+    nopin = (await dbOf()).assignments.find((a) => a.customer_name === 'NoPinCo')
+    must(nopin && nopin.latitude === null && nopin.longitude === null, 'job missing or has coordinates: ' + JSON.stringify(nopin))
+  })
+  await t(91, 'The worker gets an address-search Directions link and no map button for it', async () => {
+    await relogin('Worker', 'W001', 'demo1234')
+    await go(wrk, '/worker/jobs/' + nopin.id); await see(W.getByRole('heading', { name: nopin.task_type }))
+    const href = await W.getByRole('link', { name: /Directions/ }).first().getAttribute('href')
+    must(href.includes('maps/search') && href.includes(encodeURIComponent('No Pin Lane 5')), href)
+    must((await W.getByRole('button', { name: /View Location/ }).count()) === 0, 'map button shown without a pin')
+    await go(sup, '/supervisor/jobs/' + nopin.id); await see(S.getByRole('heading', { name: nopin.task_type }))
+    must((await S.getByRole('button', { name: /Show map/ }).count()) === 0, 'supervisor map button shown without a pin')
+    await see(S.getByRole('link', { name: /Open in Google Maps/ }))
+  })
+  await t(92, 'Customer Unavailable on a started job needs no photos and offers none', async () => {
+    await go(wrk, '/worker/jobs/' + nopin.id); await see(W.getByRole('button', { name: /START JOB/ }))
+    await W.getByRole('button', { name: /START JOB/ }).click(); await see(W.getByText('In Progress').first())
+    must((await dbOf()).job_photos.filter((p) => p.assignment_id === nopin.id).length === 0, 'start created photos')
+    await W.getByRole('button', { name: 'Customer Unavailable' }).click()
+    await see(W.getByText(/No photos or service report are needed/))
+    must((await W.getByRole('button', { name: /Take Photo|Upload Photo/ }).count()) === 0, 'photo buttons are offered')
+    must((await W.getByRole('heading', { name: /After Work Photos|Service Report/ }).count()) === 0, 'photo or report sections shown')
+    must(await W.getByRole('button', { name: /SUBMIT REPORT/ }).isDisabled(), 'can submit without saying what happened')
+    await W.getByLabel(/Work Remarks/).fill('Nobody home, gate locked')
+    await W.getByRole('button', { name: /SUBMIT REPORT/ }).click(); await see(W.getByText(/report has been sent/))
+    const j = (await dbOf()).assignments.find((a) => a.id === nopin.id)
+    must(j.status === 'issue_reported' && j.outcome === 'customer_unavailable', JSON.stringify([j.status, j.outcome]))
+    must((await dbOf()).job_photos.filter((p) => p.assignment_id === nopin.id).length === 0, 'photos exist')
+  })
+  await t(93, 'Customer Unavailable before starting also needs no photos', async () => {
+    await addJob({ worker: 'w1', dayOffset: 0, task: 'Ant Treatment', customer: 'NobodyHomeCo', address: 'Nobody Home Road' })
+    const id = (await dbOf()).assignments.find((a) => a.customer_name === 'NobodyHomeCo').id
+    await go(wrk, '/worker'); await go(wrk, '/worker/jobs/' + id); await see(W.getByRole('button', { name: /START JOB/ }))
+    must((await W.getByRole('button', { name: /Take Photo|Upload Photo/ }).count()) === 0, 'photo buttons offered before start')
+    await W.getByRole('button', { name: /Report a problem/ }).click()
+    await W.getByRole('button', { name: 'Customer Unavailable' }).click()
+    must((await W.getByRole('button', { name: /Take Photo|Upload Photo/ }).count()) === 0, 'photo buttons offered')
+    await W.getByLabel(/Work Remarks/).fill('No one at home')
+    await W.getByRole('button', { name: /SUBMIT REPORT/ }).click(); await see(W.getByText(/report has been sent/))
+    const j = (await dbOf()).assignments.find((a) => a.id === id)
+    must(j.status === 'issue_reported' && j.outcome === 'customer_unavailable', JSON.stringify([j.status, j.outcome]))
   })
 
   console.log('\n== Leaving the app ==')

@@ -31,7 +31,7 @@ function JobList({ title, jobs, empty, photos }: { title: string; jobs: Assignme
               <div className="flex items-center gap-3">
                 {photos && (
                   <span className="flex items-center gap-1 text-sm font-semibold text-brand">
-                    <Camera className="h-4 w-4" /> Before / After
+                    <Camera className="h-4 w-4" /> Photos
                   </span>
                 )}
                 <StatusBadge status={j.status} />

@@ -8,9 +8,8 @@ export interface StepState {
 }
 
 /** Horizontal progress tracker for the worker's job flow. The current step is highlighted in green. */
-export function JobSteps({ before, started, after, report, finished }: { before: boolean; started: boolean; after: boolean; report: boolean; finished: boolean }) {
+export function JobSteps({ started, after, report, finished }: { started: boolean; after: boolean; report: boolean; finished: boolean }) {
   const steps: StepState[] = [
-    { label: 'Before photos', done: before, icon: Camera },
     { label: 'Start job', done: started, icon: Play },
     { label: 'After photos', done: after, icon: Camera },
     { label: 'Service report', done: report, icon: ClipboardCheck },

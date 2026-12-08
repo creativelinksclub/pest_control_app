@@ -5,6 +5,8 @@ import { Loader2, LogOut } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
 import { supabase } from '../../lib/supabase'
 import { errMsg, useAsync } from '../../lib/hooks'
+import { isMainSupervisor } from '../../lib/api'
+import SupervisorAccounts from '../../components/SupervisorAccounts'
 import { ErrorBox, Field, PageHeader, useToast } from '../../components/ui'
 
 export default function Profile() {
@@ -24,6 +26,9 @@ export default function Profile() {
     const { data: s } = await supabase.from('profiles').select('full_name').eq('id', (w as { supervisor_id: string }).supervisor_id).maybeSingle()
     return (s as { full_name: string } | null)?.full_name ?? null
   }, [profile?.id])
+
+  // Only a main supervisor (not one added from the app) may add other supervisors.
+  const { data: isMain } = useAsync(async () => (profile?.role === 'supervisor' ? isMainSupervisor() : false), [profile?.id])
 
   if (!profile) return null
 
@@ -79,6 +84,8 @@ export default function Profile() {
           {busy && <Loader2 className="h-4 w-4 animate-spin" />} Update password
         </button>
       </form>
+
+      {isMain && <SupervisorAccounts />}
 
       <button
         className="btn btn-secondary mt-6 w-full"

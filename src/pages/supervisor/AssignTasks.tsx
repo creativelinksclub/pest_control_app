@@ -152,7 +152,7 @@ export default function AssignTasks() {
       customer: a.customer_name ?? '',
       customerPhone: a.customer_phone ?? '',
       address: a.address,
-      pin: { lat: a.latitude, lng: a.longitude },
+      pin: a.latitude != null && a.longitude != null ? { lat: a.latitude, lng: a.longitude } : null,
       date: a.assignment_date,
       time: a.reporting_time.slice(0, 5),
       instructions: a.instructions ?? '',
@@ -193,7 +193,6 @@ export default function AssignTasks() {
     if (!form.customer.trim()) return setError('Enter the customer name.')
     if (form.customerPhone.replace(/\D/g, '').length < 6) return setError('Enter the customer phone number.')
     if (!form.address.trim()) return setError('Enter the complete work address.')
-    if (!form.pin) return setError('Set the exact location: pin it on the map, or paste a map link.')
     if (!form.date || !form.time) return setError('Choose the assignment date and reporting time.')
 
     const input = {
@@ -203,8 +202,8 @@ export default function AssignTasks() {
       customer: form.customer,
       customerPhone: form.customerPhone,
       address: form.address,
-      lat: form.pin.lat,
-      lng: form.pin.lng,
+      lat: form.pin?.lat ?? null,
+      lng: form.pin?.lng ?? null,
       date: form.date,
       time: form.time,
       instructions: form.instructions,
@@ -316,7 +315,8 @@ export default function AssignTasks() {
         </Field>
 
         <div>
-          <p className="label">Work Location</p>
+          <p className="label">Work Location (optional)</p>
+          <p className="mb-2 text-sm text-muted">Pin the spot or paste a Google Maps link. You can assign the job without it; the worker's Directions button then searches the address.</p>
           <MapPicker key={mapKey} value={form.pin} onChange={(v) => set('pin', v)} />
         </div>
 

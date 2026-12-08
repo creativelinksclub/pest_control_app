@@ -37,8 +37,8 @@ export interface Assignment {
   customer_name: string | null
   customer_phone: string | null
   address: string
-  latitude: number
-  longitude: number
+  latitude: number | null
+  longitude: number | null
   assignment_date: string // YYYY-MM-DD
   reporting_time: string // HH:MM:SS
   instructions: string | null

@@ -138,7 +138,7 @@ function JobPanel({ job, onClose }: { job: Assignment; onClose: () => void }) {
         <Link to={`/supervisor/jobs/${job.id}`} className="btn bg-lime text-char hover:bg-white">
           Open full job
         </Link>
-        <a href={mapsDirectionsUrl(job.latitude, job.longitude)} target="_blank" rel="noreferrer" className="btn border border-white/25 text-white hover:bg-white/10">
+        <a href={mapsDirectionsUrl(job.latitude, job.longitude, job.address)} target="_blank" rel="noreferrer" className="btn border border-white/25 text-white hover:bg-white/10">
           Directions
         </a>
       </div>

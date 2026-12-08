@@ -69,6 +69,16 @@ with open jobs cannot be deactivated until those jobs are cancelled or finished.
 supabase functions deploy manage-worker
 ```
 
+### Adding more supervisors
+
+A **main supervisor** (an account created with the admin script or SQL, not from the app) sees a **Supervisor accounts** section on their Profile page. From there they can add supervisors, reset their passwords, and deactivate or reactivate them. A supervisor can only manage the supervisors they added themselves, and added supervisors cannot add others. Each supervisor still sees only their own workers, customers and jobs. A supervisor cannot be deactivated while they have active workers or open jobs. This runs in the `manage-supervisor` Edge Function (it uses the same `EMPLOYEE_EMAIL_DOMAIN` secret as `create-worker`):
+
+```bash
+supabase functions deploy manage-supervisor
+```
+
+The database side (the `supervisors.created_by` column and the `is_main_supervisor` and `list_added_supervisors` functions) is in `supabase/schema.sql`; run the whole file again on an existing project, it is safe to repeat.
+
 ## How the rules are enforced (server side, not just in the UI)
 
 | Rule | Where |
@@ -76,7 +86,7 @@ supabase functions deploy manage-worker
 | Real role comes from `profiles`, not the card the user tapped | `AuthContext.signIn` + RLS use `auth_role()` |
 | Supervisors only see/manage their own workers and jobs | RLS on `workers`, `assignments`; checks in RPCs |
 | Workers only see their own jobs; cannot edit date/location/supervisor | No UPDATE privilege on `assignments`; only RPCs change it |
-| Job cannot start without a BEFORE photo | `worker_start_job` |
+| Only AFTER photos can be added, and only while the job is in progress | `job_photos_insert` policy, `worker_photos_submitted` |
 | Job cannot be completed without an AFTER photo | `worker_complete_job` |
 | Photos cannot be deleted or overwritten | No UPDATE/DELETE policy on `job_photos` or `storage.objects` |
 | Photos are private; workers/supervisors see only their jobs' photos | Private bucket + storage RLS + signed URLs |
@@ -91,7 +101,7 @@ supabase functions deploy manage-worker
 
 ## Job workflow
 
-`assigned` → (`on_the_way`) → `in_progress` (START JOB, needs BEFORE photos) → `awaiting_review` (COMPLETE JOB, needs AFTER photos)
+`assigned` → (`on_the_way`) → `in_progress` (START JOB, no photos needed) → `awaiting_review` (COMPLETE JOB, needs AFTER photos and a service report). Reporting a problem such as Customer Unavailable needs only a note, never photos. A job's map location is optional.
 → `completed` (supervisor approves). A supervisor can instead request more photos (back to `in_progress`), or flag an issue for Admin.
 A worker who selects Unable to Complete / Customer Unavailable / Other Issue sets `issue_reported`; the supervisor can re-open or cancel.
 

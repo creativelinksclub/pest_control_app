@@ -56,7 +56,7 @@ async function login(frame, F, role, id, pw) {
 }
 async function logout(frame, F, base) {
   await go(frame, base + '/profile')
-  await F.getByRole('button', { name: /Log out/ }).last().click()
+  await F.getByRole('button', { name: /Log out/ }).filter({ hasText: /Log out/ }).last().click()
   await see(F.getByRole('heading', { name: /Welcome/ }))
 }
 async function overflow(frame) {
@@ -225,8 +225,6 @@ async function overflow(frame) {
     await S.getByRole('button', { name: 'Submit Assignment' }).click()
     await see(S.getByText('Enter the complete work address.'))
     await S.getByLabel('Work Address').fill('45 Brigade Road, Bengaluru 560001')
-    await S.getByRole('button', { name: 'Submit Assignment' }).click()
-    await see(S.getByText(/Set the exact location/))
   })
   let pinned
   await t('Clicking the map drops a pin and shows saved latitude/longitude', async () => {
@@ -346,76 +344,35 @@ async function overflow(frame) {
     await see(W.getByText('Mosquito Treatment')); await see(W.getByText('Termite Treatment').first())
   })
 
-  await t('The Start Job button on a card opens that specific job at its before-photos step', async () => {
+  await t('The Start Job button on a card opens that specific job with START JOB ready', async () => {
     await go(wrk, '/worker'); await see(W.getByText("Today's Work"))
     await W.getByRole('link', { name: 'Start Job' }).first().click()
-    await see(W.getByRole('heading', { name: /Before Work Photos/ })); await see(W.getByRole('button', { name: /START JOB/ }))
+    await see(W.getByRole('button', { name: /START JOB/ }))
     must(/start=1/.test(await wrk.evaluate(() => location.hash)), 'start flag missing')
   })
 
-  G('5. Job workflow: before photos → start → after photos → complete → review')
+  G('5. Job workflow: start → after photos → complete → review')
   await go(wrk, '/worker/jobs/j1')
-  await t('Job screen shows details, instructions and BEFORE section; START JOB is locked', async () => {
-    await see(W.getByRole('heading', { name: 'Cockroach Treatment' })); await see(W.getByRole('heading', { name: /Before Work Photos/ }))
-    await see(W.getByText('Take photos of the site before starting the pest-control treatment.'))
-    must(await W.getByRole('button', { name: /START JOB/ }).isDisabled(), 'START enabled without photos')
-    await see(W.getByText(/submit at least one before-work photo above/))
-    await see(W.getByRole('button', { name: /Take Photo/ })); await see(W.getByRole('button', { name: /Upload Photo/ }))
-    await shot('07-before-section')
+  await t('Job screen shows details and START JOB; there is no before-photo step', async () => {
+    await see(W.getByRole('heading', { name: 'Cockroach Treatment' }))
+    must(!(await W.getByRole('button', { name: /START JOB/ }).isDisabled()), 'START JOB is locked')
+    must((await W.getByText(/before-work|before work/i).count()) === 0, 'before-photo text is still shown')
+    must((await W.getByRole('button', { name: /Take Photo|Upload Photo/ }).count()) === 0, 'photo buttons shown before the job starts')
+    must(!(await W.getByTestId('job-steps').innerText()).includes('Before photos'), 'before step still in the tracker')
+    await shot('07-start-screen')
   })
   await t('Worker can mark "On the Way"', async () => {
     await W.getByRole('button', { name: /On the Way/ }).click()
     await see(W.getByText('On the Way').first())
     must((await db()).assignments.find((a) => a.id === 'j1').status === 'on_the_way', 'status')
   })
-  await t('Multiple photos selected: previews shown with remove & retake controls', async () => {
-    await W.locator('input[type=file][multiple]').first().setInputFiles([photos[0], photos[1], photos[2]])
-    await see(W.getByRole('button', { name: 'Submit 3 before-work photos' }))
-    must((await W.getByAltText('Selected').count()) === 3, 'previews')
-    must((await W.getByRole('button', { name: 'Retake photo' }).count()) === 3 && (await W.getByRole('button', { name: 'Remove photo' }).count()) === 3, 'controls')
-    await see(W.getByText('Add More Photos'))
-  })
-  await t('Worker can remove a photo before submitting', async () => {
-    await W.getByRole('button', { name: 'Remove photo' }).first().click()
-    await see(W.getByRole('button', { name: 'Submit 2 before-work photos' }))
-  })
-  await t('Worker can retake (replace) a photo before submitting', async () => {
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), W.getByRole('button', { name: 'Retake photo' }).first().click()])
-    await fc.setFiles(photos[3])
-    must((await W.getByAltText('Selected').count()) === 2, 'count changed after retake')
-  })
-  await t('Upload failure is reported per photo and can be retried', async () => {
-    await wrk.evaluate(() => { window.__FAIL_UPLOAD__ = 1 })
-    await W.getByRole('button', { name: 'Submit 2 before-work photos' }).click()
-    await see(W.getByText('Failed – retry'))
-    await see(W.getByText(/Some photos failed to upload/))
-    must((await db()).job_photos.filter((p) => p.assignment_id === 'j1').length === 1, 'exactly one photo should be saved')
-  })
-  await t('Retry succeeds; both BEFORE photos are saved, labelled BEFORE WORK', async () => {
-    await W.getByRole('button', { name: /Submit 1 before-work photo/ }).click()
-    await see(W.getByAltText('BEFORE WORK photo 2'))
-    await see(W.getByText('BEFORE WORK').first())
-    const ph = (await db()).job_photos.filter((p) => p.assignment_id === 'j1')
-    must(ph.length === 2 && ph.every((p) => p.category === 'BEFORE' && p.worker_id === 'w1' && p.file_path.startsWith('j1/before/') && p.uploaded_at), JSON.stringify(ph.map((p) => p.file_path)))
-    must(Object.keys((await db()).objects).length === 2, 'objects not stored')
-    await shot('08-before-photos-done')
-  })
-  await t('Photos are compressed before upload (large originals not sent as-is)', async () => {
-    const o = Object.values((await db()).objects)[0]
-    must(o.startsWith('data:image/jpeg') && o.length < 400000, 'size ' + o.length)
-  })
-  await t('Supervisor is notified that before-work photos were submitted', async () => {
-    await go(sup, '/supervisor/notifications')
-    await see(S.getByText('Before-work photos submitted').first())
-  })
-  await t('START JOB is enabled; click starts the job with the required message', async () => {
-    await see(W.getByRole('heading', { name: /Before Work Photos/ }))
-    must(!(await W.getByRole('button', { name: /START JOB/ }).isDisabled()), 'still locked')
+  await t('START JOB starts the job with no photos', async () => {
     await W.getByRole('button', { name: /START JOB/ }).click()
-    await see(W.getByText('Before-work photos submitted. Your job has started.'))
+    await see(W.getByText('Your job has started.'))
     await see(W.getByText('In Progress').first())
     const j = (await db()).assignments.find((a) => a.id === 'j1')
     must(j.status === 'in_progress' && j.started_at, 'not started')
+    must((await db()).job_photos.filter((p) => p.assignment_id === 'j1').length === 0, 'photos were created')
   })
   await t('After Work section appears; COMPLETE JOB blocked until an after photo exists', async () => {
     await see(W.getByRole('heading', { name: /After Work Photos/ }))
@@ -433,17 +390,59 @@ async function overflow(frame) {
     must(await W.getByRole('button', { name: /SUBMIT REPORT/ }).isDisabled(), 'enabled without remarks')
     await W.getByRole('button', { name: 'Completed', exact: true }).click()
   })
+  await t('Customer Unavailable hides photos and the service report; no photo is required', async () => {
+    await W.getByRole('button', { name: 'Customer Unavailable' }).click()
+    await see(W.getByText(/No photos or service report are needed/))
+    must((await W.getByRole('button', { name: /Take Photo|Upload Photo/ }).count()) === 0, 'photo buttons are offered')
+    must((await W.getByRole('heading', { name: /After Work Photos|Service Report/ }).count()) === 0, 'photo or report sections shown')
+    await W.getByLabel(/Work Remarks/).fill('x')
+    must(!(await W.getByRole('button', { name: /SUBMIT REPORT/ }).isDisabled()), 'still locked with remarks and no photos')
+    await W.getByLabel(/Work Remarks/).fill('')
+    await W.getByRole('button', { name: 'Completed', exact: true }).click()
+    await see(W.getByRole('heading', { name: /After Work Photos/ })); await see(W.getByRole('heading', { name: /Service Report/ }))
+  })
   await t('Supervisor sees the job started (notification)', async () => {
     await go(sup, '/supervisor/notifications'); await see(S.getByText('Job started').first())
   })
-  await t('Worker adds multiple AFTER photos (separate collection, BEFORE untouched)', async () => {
-    await W.locator('input[type=file][multiple]').first().setInputFiles([photos[4], photos[5]])
+  await t('Multiple photos selected: previews shown with remove & retake controls', async () => {
+    await W.locator('input[type=file][multiple]').first().setInputFiles([photos[0], photos[1], photos[2]])
+    await see(W.getByRole('button', { name: 'Submit 3 after-work photos' }))
+    must((await W.getByAltText('Selected').count()) === 3, 'previews')
+    must((await W.getByRole('button', { name: 'Retake photo' }).count()) === 3 && (await W.getByRole('button', { name: 'Remove photo' }).count()) === 3, 'controls')
+    await see(W.getByText('Add More Photos'))
+  })
+  await t('Worker can remove a photo before submitting', async () => {
+    await W.getByRole('button', { name: 'Remove photo' }).first().click()
+    await see(W.getByRole('button', { name: 'Submit 2 after-work photos' }))
+  })
+  await t('Worker can retake (replace) a photo before submitting', async () => {
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), W.getByRole('button', { name: 'Retake photo' }).first().click()])
+    await fc.setFiles(photos[3])
+    must((await W.getByAltText('Selected').count()) === 2, 'count changed after retake')
+  })
+  await t('Upload failure is reported per photo and can be retried', async () => {
+    await wrk.evaluate(() => { window.__FAIL_UPLOAD__ = 1 })
     await W.getByRole('button', { name: 'Submit 2 after-work photos' }).click()
+    await see(W.getByText('Failed – retry'))
+    await see(W.getByText(/Some photos failed to upload/))
+    must((await db()).job_photos.filter((p) => p.assignment_id === 'j1').length === 1, 'exactly one photo should be saved')
+  })
+  await t('Retry succeeds; both photos are saved as AFTER photos, labelled AFTER WORK', async () => {
+    await W.getByRole('button', { name: /Submit 1 after-work photo/ }).click()
     await see(W.getByAltText('AFTER WORK photo 2'))
+    await see(W.getByText('AFTER WORK').first())
     const ph = (await db()).job_photos.filter((p) => p.assignment_id === 'j1')
-    must(ph.filter((p) => p.category === 'BEFORE').length === 2 && ph.filter((p) => p.category === 'AFTER').length === 2, 'collections mixed')
-    must((await W.getByAltText(/BEFORE WORK photo/).count()) === 2, 'before gallery changed')
+    must(ph.length === 2 && ph.every((p) => p.category === 'AFTER' && p.worker_id === 'w1' && p.file_path.startsWith('j1/after/') && p.uploaded_at), JSON.stringify(ph.map((p) => p.file_path)))
+    must(Object.keys((await db()).objects).length === 2, 'objects not stored')
     await shot('09-after-photos-done')
+  })
+  await t('Photos are compressed before upload (large originals not sent as-is)', async () => {
+    const o = Object.values((await db()).objects)[0]
+    must(o.startsWith('data:image/jpeg') && o.length < 400000, 'size ' + o.length)
+  })
+  await t('Supervisor is notified that after-work photos were submitted', async () => {
+    await go(sup, '/supervisor/notifications')
+    await see(S.getByText('After-work photos submitted').first())
   })
   await t('Service report: required before completing; fields and validation work', async () => {
     await see(W.getByRole('heading', { name: /Service Report/ }))
@@ -503,14 +502,14 @@ async function overflow(frame) {
     await see(S.getByRole('heading', { name: 'Cockroach Treatment' })); await see(S.getByText('Treated kitchen, bathroom and utility. Sealed two gaps.'))
     await see(S.getByText('Ravi Kumar (W001)')); await see(S.getByText('Start time')); await see(S.getByText('Completion time')); await see(S.getByText('Awaiting Review').first())
   })
-  await t('Before and After collections are shown side by side on desktop', async () => {
-    const a = await S.getByRole('heading', { name: /Before Work/ }).boundingBox(); const b = await S.getByRole('heading', { name: /After Work/ }).boundingBox()
-    must(a && b && Math.abs(a.y - b.y) < 20 && b.x > a.x + 200, JSON.stringify({ a, b }))
-    must((await S.getByAltText(/BEFORE WORK photo/).count()) === 2 && (await S.getByAltText(/AFTER WORK photo/).count()) === 2, 'photo counts')
+  await t('Review shows the after-work photos and no before-work section for a new job', async () => {
+    await see(S.getByRole('heading', { name: /After Work/ }))
+    must((await S.getByRole('heading', { name: /Before Work/ }).count()) === 0, 'before section shown')
+    must((await S.getByAltText(/BEFORE WORK photo/).count()) === 0 && (await S.getByAltText(/AFTER WORK photo/).count()) === 2, 'photo counts')
     await shot('11-supervisor-review')
   })
   await t('Gallery opens a photo with timestamp + uploader, navigates and closes', async () => {
-    await S.getByAltText('BEFORE WORK photo 1').click()
+    await S.getByAltText('AFTER WORK photo 1').click()
     await see(S.getByText(/Uploaded .* by Ravi Kumar/)); await see(S.getByText('1 / 2'))
     await sup.keyboard?.press?.('ArrowRight').catch(() => {})
     await page.keyboard.press('ArrowRight'); await see(S.getByText('2 / 2'))
@@ -546,12 +545,12 @@ async function overflow(frame) {
   await t('Job history timeline records every step', async () => {
     for (const s of ['Assignment created', 'Worker on the way', 'Job started', 'Completion submitted', 'More photos requested', 'Completion approved']) await see(S.getByText(s).first())
   })
-  await t('Approved job appears in worker History with both photo collections', async () => {
+  await t('Approved job appears in worker History with its after-work photos', async () => {
     await go(wrk, '/worker/history'); await W.getByRole('button', { name: 'Completed' }).click()
     await see(W.getByText('Cockroach Treatment'))
     await W.getByText('Cockroach Treatment').first().click()
     await see(W.getByText('Approved by your supervisor.'))
-    must((await W.getByAltText(/BEFORE WORK photo/).count()) === 2 && (await W.getByAltText(/AFTER WORK photo/).count()) === 3, 'photo collections')
+    must((await W.getByAltText(/BEFORE WORK photo/).count()) === 0 && (await W.getByAltText(/AFTER WORK photo/).count()) === 3, 'photo collections')
     await shot('13-worker-history-job')
   })
   await t('History filters: All / Completed / Pending / Cancelled behave correctly', async () => {
@@ -563,7 +562,11 @@ async function overflow(frame) {
     must(all >= comp && comp >= 3 && pend >= 1 && canc === 2 && all === comp + pend + canc, JSON.stringify({ all, comp, pend, canc }))
   })
   await t('Past completed jobs stay available after future schedules change (seeded j6 still has photos)', async () => {
-    await go(wrk, '/worker/jobs/j6'); await see(W.getByAltText('AFTER WORK photo 2')); await see(W.getByAltText('BEFORE WORK photo 2'))
+    await go(wrk, '/worker/jobs/j6'); await see(W.getByAltText('AFTER WORK photo 2'))
+    must((await W.getByAltText(/BEFORE WORK photo/).count()) === 0, 'worker still sees before photos')
+  })
+  await t('Older jobs that already have before-work photos still show them to the supervisor', async () => {
+    await go(sup, '/supervisor/jobs/j6'); await see(S.getByRole('heading', { name: /Before Work/ })); await see(S.getByAltText('BEFORE WORK photo 2')); await see(S.getByAltText('AFTER WORK photo 2'))
   })
 
   G('7. Issue reporting')
@@ -622,7 +625,7 @@ async function overflow(frame) {
   await t("Worker detail shows today's, upcoming and completed jobs", async () => {
     await S.getByText('Ravi Kumar').first().click()
     await see(S.getByRole('heading', { name: 'Ravi Kumar' })); await see(S.getByRole('heading', { name: "Today's Assignments" })); await see(S.getByRole('heading', { name: 'Upcoming Assignments' })); await see(S.getByRole('heading', { name: 'Completed Jobs' }))
-    await see(S.getByText('Before / After').first())
+    await see(S.getByText('Photos').first())
   })
   await t('Deployment calendar: daily view lists today with worker, job type, location, time', async () => {
     await go(sup, '/supervisor/calendar'); await see(S.getByRole('heading', { name: 'Deployment Calendar' }))
@@ -783,10 +786,10 @@ async function overflow(frame) {
     must(/Starts in|late|Due now/.test(await W.getByTestId('featured-job').innerText()), 'no countdown on featured card')
     await shot('21-worker-home')
     await go(wrk, '/worker/jobs/j2'); await see(W.getByTestId('job-steps'))
-    must((await W.getByTestId('job-steps').locator('[aria-current=step]').innerText()).includes('Before photos'), 'first step not current')
+    must((await W.getByTestId('job-steps').locator('[aria-current=step]').innerText()).includes('Start job'), 'first step not current')
     await go(wrk, '/worker/jobs/j6'); await see(W.getByTestId('job-steps'))
-    await W.getByTestId('job-steps').locator('li svg[data-icon=Check]').nth(4).waitFor({ timeout: 5000 }).catch(() => {})
-    must((await W.getByTestId('job-steps').locator('li svg[data-icon=Check]').count()) === 5, 'completed job should have all 5 steps ticked')
+    await W.getByTestId('job-steps').locator('li svg[data-icon=Check]').nth(3).waitFor({ timeout: 5000 }).catch(() => {})
+    must((await W.getByTestId('job-steps').locator('li svg[data-icon=Check]').count()) === 4, 'completed job should have all 4 steps ticked')
     await shot('22-job-steps')
   })
   await t('Supervisor dashboard: greeting banner, trend chips and sparklines', async () => {
@@ -837,7 +840,7 @@ async function overflow(frame) {
   })
 
   await t('Reset password: the worker signs in with the new password and the old one stops working', async () => {
-    await go(sup, '/supervisor/workers'); await S.getByText('Dev Nair').first().click()
+    await go(sup, '/supervisor/workers'); await S.getByRole('link', { name: /Dev Nair/ }).first().click(); await see(S.getByRole('heading', { name: 'Dev Nair' }))
     await see(S.getByTestId('manage-login'))
     await S.getByRole('button', { name: 'Reset password' }).click()
     await S.getByLabel('New temporary password').fill('short'); await S.getByRole('button', { name: 'Reset password' }).last().click()
@@ -851,7 +854,7 @@ async function overflow(frame) {
     await logout(wrk, W, '/worker')
   })
   await t('Deactivate: the worker cannot sign in or be assigned jobs; reactivating restores both', async () => {
-    await go(sup, '/supervisor/workers'); await S.getByText('Dev Nair').first().click()
+    await go(sup, '/supervisor/workers'); await S.getByRole('link', { name: /Dev Nair/ }).first().click(); await see(S.getByRole('heading', { name: 'Dev Nair' }))
     await S.getByRole('button', { name: 'Deactivate worker' }).click()
     await see(S.getByRole('heading', { name: /Deactivate Dev Nair/ }))
     await S.getByRole('button', { name: 'Deactivate worker' }).last().click()
@@ -859,7 +862,7 @@ async function overflow(frame) {
     await login(wrk, W, 'Worker', 'W078', 'Fresh#Pass2026'); await see(W.getByText('Incorrect Employee ID or password.'))
     await go(sup, '/supervisor/assign'); await see(S.getByRole('heading', { name: 'Assign Task' }))
     must((await S.getByLabel('Select Worker').locator('option', { hasText: 'Dev Nair' }).count()) === 0, 'inactive worker is offered for jobs')
-    await go(sup, '/supervisor/workers'); await S.getByText('Dev Nair').first().click()
+    await go(sup, '/supervisor/workers'); await S.getByRole('link', { name: /Dev Nair/ }).first().click(); await see(S.getByRole('heading', { name: 'Dev Nair' }))
     await S.getByRole('button', { name: 'Reactivate worker' }).click(); await see(S.getByText(/was reactivated/))
     await login(wrk, W, 'Worker', 'W078', 'Fresh#Pass2026'); await see(W.getByRole('heading', { name: /Good/ }))
     await logout(wrk, W, '/worker'); await login(wrk, W, 'Worker', 'W001', 'newpass123'); await see(W.getByRole('heading', { name: /Good/ }))
@@ -869,6 +872,53 @@ async function overflow(frame) {
     await S.getByRole('button', { name: 'Deactivate worker' }).click(); await S.getByRole('button', { name: 'Deactivate worker' }).last().click()
     await see(S.getByText(/still has open jobs/))
     await S.getByRole('button', { name: 'Keep active' }).click()
+  })
+
+  await t('A main supervisor adds a supervisor; the new login works and is not a main supervisor', async () => {
+    await go(sup, '/supervisor/profile'); await see(S.getByTestId('supervisor-accounts'))
+    await see(S.getByText('You have not added any supervisors yet.'))
+    await S.getByRole('button', { name: 'Add supervisor' }).click()
+    await S.getByRole('button', { name: 'Add supervisor' }).last().click()
+    await see(S.getByText('Enter an Employee ID for the supervisor.'))
+    await S.getByLabel('Employee ID').fill('S002'); await S.getByLabel('Full name').fill('Meera Joshi')
+    await S.getByRole('button', { name: 'Add supervisor' }).last().click()
+    await see(S.getByText(/already in use/))
+    await S.getByLabel('Employee ID').fill('S900')
+    await S.getByLabel('Temporary password').fill('short'); await S.getByRole('button', { name: 'Add supervisor' }).last().click()
+    await see(S.getByText(/at least 8 characters/))
+    await S.getByLabel('Temporary password').fill('Boss#Pass2026'); await S.getByRole('button', { name: 'Add supervisor' }).last().click()
+    await see(S.getByTestId('supervisor-credentials')); must((await S.getByText('Boss#Pass2026').count()) > 0, 'password not shown')
+    await S.getByRole('button', { name: 'Done' }).click()
+    await see(S.getByTestId('sup-S900')); await see(S.getByText('0 active workers · 0 open jobs'))
+    await logout(wrk, W, '/worker')
+    await login(wrk, W, 'Supervisor', 'S900', 'Boss#Pass2026'); await see(W.getByRole('heading', { name: /Good|Dashboard|Today/ }))
+    await go(wrk, '/supervisor/profile'); await see(W.getByRole('heading', { name: 'Profile' }))
+    must((await W.getByTestId('supervisor-accounts').count()) === 0, 'an added supervisor can add supervisors')
+    must((await W.getByText('Asha Rao').count()) === 0, 'sees other supervisors')
+    await logout(wrk, W, '/supervisor')
+  })
+  await t('Reset password, deactivate and reactivate an added supervisor', async () => {
+    await go(sup, '/supervisor/profile'); await see(S.getByTestId('sup-S900'))
+    await S.getByTestId('sup-S900').getByRole('button', { name: 'Reset password' }).click()
+    await S.getByLabel('Temporary password').fill('Fresh#Boss2026'); await S.getByRole('button', { name: 'Reset password' }).last().click()
+    await see(S.getByText(/Password changed/)); await S.getByRole('button', { name: 'Done' }).click()
+    await login(wrk, W, 'Supervisor', 'S900', 'Boss#Pass2026'); await see(W.getByText('Incorrect Employee ID or password.'))
+    await login(wrk, W, 'Supervisor', 'S900', 'Fresh#Boss2026'); await see(W.getByRole('heading', { name: /Good|Dashboard|Today/ }))
+    await logout(wrk, W, '/supervisor')
+    await go(sup, '/supervisor/profile')
+    await S.getByTestId('sup-S900').getByRole('button', { name: 'Deactivate' }).click()
+    await see(S.getByRole('heading', { name: /Deactivate Meera Joshi/ }))
+    await S.getByRole('button', { name: 'Deactivate supervisor' }).click()
+    await see(S.getByText(/was deactivated/)); await see(S.getByTestId('sup-S900').getByText('Inactive'))
+    await login(wrk, W, 'Supervisor', 'S900', 'Fresh#Boss2026'); await see(W.getByText('Incorrect Employee ID or password.'))
+    await go(sup, '/supervisor/profile')
+    await S.getByTestId('sup-S900').getByRole('button', { name: 'Reactivate' }).click(); await see(S.getByText(/was reactivated/))
+    await login(wrk, W, 'Supervisor', 'S900', 'Fresh#Boss2026'); await see(W.getByRole('heading', { name: /Good|Dashboard|Today/ }))
+    await logout(wrk, W, '/supervisor'); await login(wrk, W, 'Worker', 'W001', 'newpass123'); await see(W.getByRole('heading', { name: /Good/ }))
+  })
+  await t('Workers cannot see supervisor accounts', async () => {
+    await go(wrk, '/worker/profile'); await see(W.getByRole('heading', { name: 'Profile' }))
+    must((await W.getByTestId('supervisor-accounts').count()) === 0, 'worker sees supervisor accounts')
   })
 
   await t('An "Other" task is saved with its description and shown on the dashboard', async () => {

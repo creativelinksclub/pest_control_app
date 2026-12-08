@@ -49,7 +49,19 @@
  },
  {
   "group": "Creating assignments",
-  "name": "missing map pin is rejected",
+  "name": "a job can be assigned without a map location",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "that job stores no coordinates",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Creating assignments",
+  "name": "half a map location is rejected",
   "pass": true,
   "detail": ""
  },
@@ -210,182 +222,44 @@
   "detail": ""
  },
  {
-  "group": "Before-work photos",
-  "name": "start job refused without before photos",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
+  "group": "Photos (only after-work photos are used)",
   "name": "AFTER photo refused before job starts",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Before-work photos",
+  "group": "Photos (only after-work photos are used)",
+  "name": "BEFORE photo is refused (before-work photos were removed)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Photos (only after-work photos are used)",
+  "name": "photo-submitted RPC refuses BEFORE",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Photos (only after-work photos are used)",
   "name": "other worker cannot add photos to my job",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Before-work photos",
+  "group": "Photos (only after-work photos are used)",
   "name": "worker cannot attribute photo to someone else",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Before-work photos",
+  "group": "Photos (only after-work photos are used)",
   "name": "supervisor cannot add photos",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Before-work photos",
-  "name": "photo path must start with its assignment id",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "worker adds BEFORE photo #1",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "worker adds BEFORE photo #2 (multiple allowed)",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "submit-photos RPC notifies supervisor",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "supervisor got before-photos notification",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "uploaded_at recorded by server",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "client cannot forge uploaded_at",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "supervisor sees both BEFORE photos",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "other supervisor sees no photos",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "other worker sees no photos",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "photo rows cannot be updated",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "photo rows cannot be deleted (worker)",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Before-work photos",
-  "name": "photo rows cannot be deleted (supervisor)",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "bucket is private",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "bucket limits file types and size",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "assigned worker can upload object",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "other worker cannot upload into my job folder",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "supervisor cannot upload evidence",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "owning supervisor can read object",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "assigned worker can read object",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "other worker cannot read object",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "other supervisor cannot read object",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "worker cannot delete stored photo (0 rows)",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "worker cannot overwrite stored photo (0 rows)",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Storage bucket policies",
-  "name": "supervisor cannot delete stored photo (0 rows)",
+  "group": "Photos (only after-work photos are used)",
+  "name": "worker cannot upload a file before the job starts",
   "pass": true,
   "detail": ""
  },
@@ -469,7 +343,7 @@
  },
  {
   "group": "Start job",
-  "name": "worker starts job with GPS",
+  "name": "worker starts job with GPS (no photos needed)",
   "pass": true,
   "detail": ""
  },
@@ -498,44 +372,164 @@
   "detail": ""
  },
  {
-  "group": "Start job",
-  "name": "BEFORE photo refused once in progress (no overwrite of evidence set)",
+  "group": "After-work photos and storage",
+  "name": "BEFORE photo refused while in progress",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "After photos & completion",
-  "name": "cannot complete without AFTER photo",
+  "group": "After-work photos and storage",
+  "name": "photo path must start with its assignment id",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "After photos & completion",
+  "group": "After-work photos and storage",
   "name": "worker adds AFTER photo #1",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "After photos & completion",
-  "name": "worker adds AFTER photo #2",
+  "group": "After-work photos and storage",
+  "name": "worker adds AFTER photo #2 (multiple allowed)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "uploaded_at recorded by server",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "client cannot forge uploaded_at",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "supervisor sees both AFTER photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "other supervisor sees no photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "other worker sees no photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "photo rows cannot be updated",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "photo rows cannot be deleted (worker)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "photo rows cannot be deleted (supervisor)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "bucket is private",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "bucket limits file types and size",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "assigned worker can upload object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "other worker cannot upload into my job folder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "supervisor cannot upload evidence",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "owning supervisor can read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "assigned worker can read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "other worker cannot read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "other supervisor cannot read object",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "worker cannot delete stored photo (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "worker cannot overwrite stored photo (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "supervisor cannot delete stored photo (0 rows)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "submit-photos RPC notifies supervisor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "After-work photos and storage",
+  "name": "supervisor got after-photos notification",
   "pass": true,
   "detail": ""
  },
  {
   "group": "After photos & completion",
-  "name": "before photos still intact (not overwritten)",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "After photos & completion",
-  "name": "after photos stored separately",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "After photos & completion",
-  "name": "after-photo notification",
+  "name": "after photos stored",
   "pass": true,
   "detail": ""
  },
@@ -673,7 +667,7 @@
  },
  {
   "group": "Supervisor review",
-  "name": "completed job still visible to worker with all 5 photos",
+  "name": "completed job still visible to worker with all its photos",
   "pass": true,
   "detail": ""
  },
@@ -709,7 +703,25 @@
  },
  {
   "group": "Issue reporting, flagging, cancelling",
-  "name": "supervisor notified of issue",
+  "name": "a job can be started with no photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "no one at home on a started job needs no photos and no service report",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "that job is reported, not completed, and has no photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Issue reporting, flagging, cancelling",
+  "name": "supervisor notified of each issue (Customer Unavailable x2)",
   "pass": true,
   "detail": ""
  },
@@ -1195,13 +1207,13 @@
  },
  {
   "group": "Service report",
-  "name": "BEFORE photo for report job",
+  "name": "start report job",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Service report",
-  "name": "start report job",
+  "name": "cannot complete without an AFTER photo",
   "pass": true,
   "detail": ""
  },
@@ -1400,12 +1412,6 @@
  {
   "group": "Attendance",
   "name": "worker2 checks in",
-  "pass": true,
-  "detail": ""
- },
- {
-  "group": "Attendance",
-  "name": "BEFORE photo for open job",
   "pass": true,
   "detail": ""
  },
@@ -1620,32 +1626,122 @@
   "detail": ""
  },
  {
-  "group": "Real-life scenarios (database)",
+  "group": "Supervisor accounts added from the app",
+  "name": "a main supervisor is recognised",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "an added supervisor is not a main supervisor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "a worker is not a main supervisor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "a deactivated main supervisor is not recognised",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "a main supervisor lists only the supervisors they added",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "another main supervisor sees only their own additions",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "an added supervisor gets an empty list",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "a worker gets an empty list",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "anonymous cannot list supervisors",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "anonymous cannot call is_main_supervisor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "the list counts only active workers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "the list counts open jobs of the added supervisor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "a supervisor cannot add themselves to the supervisors list from the client",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "a supervisor cannot change created_by from the client",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
+  "name": "an added supervisor cannot see other supervisors' rows",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Supervisor accounts added from the app",
   "name": "20,000 jobs loaded",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Real-life scenarios (database)",
-  "name": "supervisor 'today' query over 20k jobs is fast (41 ms)",
+  "group": "Supervisor accounts added from the app",
+  "name": "supervisor 'today' query over 20k jobs is fast (42 ms)",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Real-life scenarios (database)",
-  "name": "worker's open-jobs query over 20k jobs is fast (122 ms)",
+  "group": "Supervisor accounts added from the app",
+  "name": "worker's open-jobs query over 20k jobs is fast (43 ms)",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Real-life scenarios (database)",
-  "name": "supervisor list (newest 500) over 20k jobs is fast (130 ms)",
+  "group": "Supervisor accounts added from the app",
+  "name": "supervisor list (newest 500) over 20k jobs is fast (60 ms)",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Real-life scenarios (database)",
-  "name": "the reminder job over 20k jobs finishes quickly (48 ms)",
+  "group": "Supervisor accounts added from the app",
+  "name": "the reminder job over 20k jobs finishes quickly (44 ms)",
   "pass": true,
   "detail": ""
  }

@@ -23,7 +23,7 @@ export default function CompletedJobs() {
 
   return (
     <div>
-      <PageHeader title="Completed Jobs" subtitle="Review before and after photos, then approve the work." />
+      <PageHeader title="Completed Jobs" subtitle="Review the after-work photos and service report, then approve the work." />
       <div className="mb-4 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${tab === t.id ? 'bg-navy text-white' : 'bg-white text-muted ring-1 ring-slate-200 hover:text-ink'}`}>

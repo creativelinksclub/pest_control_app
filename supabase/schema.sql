@@ -28,6 +28,9 @@ create unique index if not exists profiles_employee_id_key on profiles (lower(em
 create table if not exists supervisors (
   profile_id uuid primary key references profiles(id) on delete cascade
 );
+-- Who added this supervisor. NULL = a main supervisor (created with the admin script / SQL), who may add more supervisors.
+alter table supervisors add column if not exists created_by uuid references profiles(id);
+create index if not exists supervisors_created_by_idx on supervisors (created_by);
 
 create table if not exists workers (
   profile_id uuid primary key references profiles(id) on delete cascade,
@@ -42,8 +45,8 @@ create table if not exists assignments (
   task_type text not null,
   customer_name text,
   address text not null,
-  latitude double precision not null check (latitude between -90 and 90),
-  longitude double precision not null check (longitude between -180 and 180),
+  latitude double precision check (latitude between -90 and 90),
+  longitude double precision check (longitude between -180 and 180),
   assignment_date date not null,
   reporting_time time not null,
   instructions text,
@@ -148,6 +151,9 @@ alter table assignments add column if not exists customer_phone text;
 alter table assignments add column if not exists series_id uuid;
 alter table assignments add column if not exists series_no int;
 alter table assignments add column if not exists series_total int;
+-- The map location is optional: a job can be assigned with just an address.
+alter table assignments alter column latitude drop not null;
+alter table assignments alter column longitude drop not null;
 alter table assignments add column if not exists end_latitude double precision;
 alter table assignments add column if not exists end_longitude double precision;
 alter table assignments add column if not exists overdue_notified boolean not null default false;
@@ -211,6 +217,7 @@ returns void language sql security definer set search_path = public as $$
 $$;
 
 -- ---------- Row Level Security ---------------------------------------
+-- Policies call (select auth.uid()) so Postgres evaluates it once per query, not once per row.
 -- Indexes on foreign keys that are not indexed yet (keeps joins and deletes fast as the history grows).
 create index if not exists job_photos_worker_idx on job_photos (worker_id);
 create index if not exists job_updates_actor_idx on job_updates (actor_id);
@@ -232,27 +239,27 @@ alter table attendance enable row level security;
 
 drop policy if exists profiles_select on profiles;
 create policy profiles_select on profiles for select to authenticated using (
-  id = auth.uid()
-  or public.auth_role() = 'admin'
-  or exists (select 1 from workers w where w.profile_id = profiles.id and w.supervisor_id = auth.uid())
-  or exists (select 1 from workers w where w.profile_id = auth.uid() and w.supervisor_id = profiles.id)
-  or exists (select 1 from assignments a where a.supervisor_id = profiles.id and a.worker_id = auth.uid())
+  id = (select auth.uid())
+  or (select public.auth_role()) = 'admin'
+  or exists (select 1 from workers w where w.profile_id = profiles.id and w.supervisor_id = (select auth.uid()))
+  or exists (select 1 from workers w where w.profile_id = (select auth.uid()) and w.supervisor_id = profiles.id)
+  or exists (select 1 from assignments a where a.supervisor_id = profiles.id and a.worker_id = (select auth.uid()))
 );
 
 drop policy if exists supervisors_select on supervisors;
 create policy supervisors_select on supervisors for select to authenticated using (
-  profile_id = auth.uid() or public.auth_role() = 'admin'
+  profile_id = (select auth.uid()) or (select public.auth_role()) = 'admin'
 );
 
 drop policy if exists workers_select on workers;
 create policy workers_select on workers for select to authenticated using (
-  profile_id = auth.uid() or supervisor_id = auth.uid() or public.auth_role() = 'admin'
+  profile_id = (select auth.uid()) or supervisor_id = (select auth.uid()) or (select public.auth_role()) = 'admin'
 );
 
 drop policy if exists assignments_select on assignments;
 create policy assignments_select on assignments for select to authenticated using (
-  public.auth_role() is not null
-  and (worker_id = auth.uid() or supervisor_id = auth.uid() or public.auth_role() = 'admin')
+  (select public.auth_role()) is not null
+  and (worker_id = (select auth.uid()) or supervisor_id = (select auth.uid()) or (select public.auth_role()) = 'admin')
 );
 
 drop policy if exists job_updates_select on job_updates;
@@ -265,29 +272,28 @@ create policy job_photos_select on job_photos for select to authenticated using 
   public.can_access_assignment(assignment_id)
 );
 
--- Workers may add BEFORE photos before the job starts and AFTER photos while it is in progress.
+-- Workers add AFTER photos while the job is in progress. Before-work photos are no longer taken.
 drop policy if exists job_photos_insert on job_photos;
 create policy job_photos_insert on job_photos for insert to authenticated with check (
-  worker_id = auth.uid()
-  and public.auth_role() = 'worker'
+  worker_id = (select auth.uid())
+  and (select public.auth_role()) = 'worker'
   and exists (
     select 1 from assignments a
-    where a.id = assignment_id and a.worker_id = auth.uid()
-      and ((category = 'BEFORE' and a.status in ('assigned','on_the_way'))
-        or (category = 'AFTER' and a.status = 'in_progress'))
+    where a.id = assignment_id and a.worker_id = (select auth.uid())
+      and category = 'AFTER' and a.status = 'in_progress'
   )
 );
 
 drop policy if exists notifications_select on notifications;
-create policy notifications_select on notifications for select to authenticated using (user_id = auth.uid());
+create policy notifications_select on notifications for select to authenticated using (user_id = (select auth.uid()));
 drop policy if exists notifications_update on notifications;
 create policy notifications_update on notifications for update to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 
 drop policy if exists customers_select on customers;
 create policy customers_select on customers for select to authenticated using (
-  supervisor_id = auth.uid() or public.auth_role() = 'admin'
+  supervisor_id = (select auth.uid()) or (select public.auth_role()) = 'admin'
 );
 
 drop policy if exists service_reports_select on service_reports;
@@ -297,10 +303,10 @@ create policy service_reports_select on service_reports for select to authentica
 
 drop policy if exists attendance_select on attendance;
 create policy attendance_select on attendance for select to authenticated using (
-  public.auth_role() is not null and (
-    worker_id = auth.uid()
-    or public.auth_role() = 'admin'
-    or exists (select 1 from workers w where w.profile_id = attendance.worker_id and w.supervisor_id = auth.uid())
+  (select public.auth_role()) is not null and (
+    worker_id = (select auth.uid())
+    or (select public.auth_role()) = 'admin'
+    or exists (select 1 from workers w where w.profile_id = attendance.worker_id and w.supervisor_id = (select auth.uid()))
   )
 );
 
@@ -411,8 +417,8 @@ begin
   if lower(trim(p_task_type)) = 'other' or (lower(trim(p_task_type)) like 'other:%' and length(trim(substr(trim(p_task_type), 7))) < 2) then
     raise exception 'Describe the task when you choose Other';
   end if;
-  if p_lat is null or p_lng is null then
-    raise exception 'Pin the exact work location on the map';
+  if (p_lat is null) <> (p_lng is null) then
+    raise exception 'The map location is incomplete';
   end if;
   if p_date is null or p_time is null then
     raise exception 'Assignment date and reporting time are required';
@@ -481,7 +487,7 @@ begin
   if lower(trim(p_task_type)) = 'other' or (lower(trim(p_task_type)) like 'other:%' and length(trim(substr(trim(p_task_type), 7))) < 2) then
     raise exception 'Describe the task when you choose Other';
   end if;
-  if p_lat is null or p_lng is null then raise exception 'Pin the exact work location on the map'; end if;
+  if (p_lat is null) <> (p_lng is null) then raise exception 'The map location is incomplete'; end if;
   if p_date is null or p_time is null then raise exception 'Assignment date and reporting time are required'; end if;
   if coalesce(p_priority, 'normal') not in ('normal','urgent') then raise exception 'Invalid priority'; end if;
   if p_customer_id is not null and not exists (select 1 from customers where id = p_customer_id and supervisor_id = auth.uid()) then
@@ -614,12 +620,13 @@ returns void language plpgsql security definer set search_path = public as $$
 declare a assignments; v_name text;
 begin
   if public.auth_role() is distinct from 'worker' then raise exception 'Only workers can do this'; end if;
+  if p_category <> 'AFTER' then raise exception 'Only after-work photos are used'; end if;
   select * into a from assignments where id = p_id and worker_id = auth.uid();
   if not found then raise exception 'Assignment not found'; end if;
   select full_name into v_name from profiles where id = auth.uid();
   perform public.log_update(p_id, 'photos_' || lower(p_category::text), p_count || ' photo(s) submitted');
   perform public.notify(a.supervisor_id, 'photos_' || lower(p_category::text),
-    case when p_category = 'BEFORE' then 'Before-work photos submitted' else 'After-work photos submitted' end,
+    'After-work photos submitted',
     v_name || ' submitted ' || p_count || ' photo(s) for ' || a.task_type || ' at ' || a.address, p_id);
 end $$;
 
@@ -631,9 +638,6 @@ begin
   select * into a from assignments where id = p_id and worker_id = auth.uid() for update;
   if not found then raise exception 'Assignment not found'; end if;
   if a.status not in ('assigned','on_the_way') then raise exception 'This job cannot be started (status: %)', a.status; end if;
-  if not exists (select 1 from job_photos where assignment_id = p_id and category = 'BEFORE') then
-    raise exception 'Submit at least one before-work photo before starting the job';
-  end if;
   update assignments set status = 'in_progress', started_at = now(), start_latitude = p_lat, start_longitude = p_lng, updated_at = now()
   where id = p_id;
   select full_name into v_name from profiles where id = auth.uid();
@@ -787,9 +791,35 @@ begin
   return n;
 end $$;
 
+-- ---------- Supervisor accounts added from the app ---------------------
+-- A main supervisor (created_by is null) can add more supervisors from the app (Edge Function manage-supervisor)
+-- and sees only the ones they added. Added supervisors cannot add others.
+create or replace function public.is_main_supervisor() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.supervisors s join public.profiles p on p.id = s.profile_id
+    where s.profile_id = auth.uid() and s.created_by is null and p.active and p.role = 'supervisor'
+  )
+$$;
+
+create or replace function public.list_added_supervisors()
+returns table (profile_id uuid, employee_id text, full_name text, phone text, active boolean, worker_count int, open_jobs int)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.employee_id, p.full_name, p.phone, p.active,
+         (select count(w.profile_id)::int from public.workers w join public.profiles wp on wp.id = w.profile_id
+           where w.supervisor_id = p.id and wp.active),
+         (select count(a.id)::int from public.assignments a
+           where a.supervisor_id = p.id and a.status in ('assigned','on_the_way','in_progress'))
+  from public.supervisors s join public.profiles p on p.id = s.profile_id
+  where public.is_main_supervisor() and s.created_by = auth.uid()
+  order by p.created_at, p.employee_id
+$$;
+
 -- ---------- Function privileges --------------------------------------
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.auth_role() to authenticated;
+grant execute on function public.is_main_supervisor() to authenticated;
+grant execute on function public.list_added_supervisors() to authenticated;
 grant execute on function public.can_access_assignment(uuid) to authenticated;
 grant execute on function public.save_customer(uuid, text, text, text, double precision, double precision, text) to authenticated;
 grant execute on function public.set_customer_active(uuid, boolean) to authenticated;
@@ -817,7 +847,7 @@ values ('job-photos', 'job-photos', false, 10485760, array['image/jpeg','image/p
 on conflict (id) do update set public = false, file_size_limit = 10485760,
   allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
--- Object path: <assignment_id>/<before|after>/<uuid>.jpg
+-- Object path: <assignment_id>/<after|signature>/<uuid>.jpg (older jobs may also hold before-work photos)
 -- Read: worker of the job, the job's supervisor, admin.  Upload: the job's worker while the job is open.
 -- No update/delete policies exist, so evidence cannot be overwritten or removed by app users.
 drop policy if exists "job photos read" on storage.objects;
@@ -831,8 +861,8 @@ create policy "job photos upload" on storage.objects for insert to authenticated
   and exists (
     select 1 from public.assignments a
     where a.id = ((storage.foldername(name))[1])::uuid
-      and a.worker_id = auth.uid()
-      and a.status in ('assigned','on_the_way','in_progress')
+      and a.worker_id = (select auth.uid())
+      and a.status = 'in_progress'
   )
 );
 

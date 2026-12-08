@@ -107,7 +107,7 @@ export function seed(): MockDB {
   const passwords: Record<string, string> = {}
   profiles.forEach((p) => (passwords[p.employee_id.toLowerCase()] = 'demo1234'))
   return {
-    profiles, supervisors: [{ profile_id: 's1' }, { profile_id: 's2' }],
+    profiles, supervisors: [{ profile_id: 's1', created_by: null }, { profile_id: 's2', created_by: null }],
     workers: [{ profile_id: 'w1', supervisor_id: 's1' }, { profile_id: 'w2', supervisor_id: 's1' }, { profile_id: 'w3', supervisor_id: 's1' }, { profile_id: 'w9', supervisor_id: 's2' }],
     assignments, job_updates, job_photos: photos, notifications, password_reset_requests: [], customers, service_reports, attendance, task_types: [], objects, passwords,
   }
@@ -210,7 +210,7 @@ class Query implements PromiseLike<any> {
       if (this.table !== 'job_photos') return { data: null, error: ERR(`permission denied for table ${this.table}`) }
       const p = this.payload
       const a = db.assignments.find((x: Row) => x.id === p.assignment_id && x.worker_id === m.id)
-      const okStatus = a && ((p.category === 'BEFORE' && ['assigned', 'on_the_way'].includes(a.status)) || (p.category === 'AFTER' && a.status === 'in_progress'))
+      const okStatus = a && p.category === 'AFTER' && a.status === 'in_progress'
       if (p.worker_id !== m.id || m.role !== 'worker' || !okStatus) return { data: null, error: ERR('new row violates row-level security policy for table "job_photos"') }
       if (!String(p.file_path).startsWith(p.assignment_id + '/')) return { data: null, error: ERR('new row violates check constraint "job_photos_path_chk"') }
       rows.push({ id: uid(), remarks: null, ...p, uploaded_at: nowISO() })
@@ -246,7 +246,7 @@ const logUpdate = (a: string, type: string, message: string | null) => DB().job_
 const fmtT = (t: string) => { const [h, mi] = t.split(':').map(Number); return `${h % 12 || 12}:${pad(mi)} ${h >= 12 ? 'PM' : 'AM'}` }
 const trim = (s: any) => String(s ?? '').trim()
 
-function rpcImpl(fn: string, a: Row): string | null {
+function rpcImpl(fn: string, a: Row): any {
   const db = DB()
   const m = me()
   const fail = (s: string): never => { throw new Error(s) }
@@ -259,6 +259,19 @@ function rpcImpl(fn: string, a: Row): string | null {
     return null
   }
   if (!m) fail('permission denied')
+  const isMain = () => m.role === 'supervisor' && db.supervisors.some((x) => x.profile_id === m.id && x.created_by == null)
+  if (fn === 'is_main_supervisor') return isMain()
+  if (fn === 'list_added_supervisors') {
+    if (!isMain()) return []
+    return db.supervisors.filter((x) => x.created_by === m.id).map((x) => {
+      const p = db.profiles.find((y) => y.id === x.profile_id)!
+      return {
+        profile_id: p.id, employee_id: p.employee_id, full_name: p.full_name, phone: p.phone ?? null, active: p.active,
+        worker_count: db.workers.filter((w) => w.supervisor_id === p.id && db.profiles.find((y) => y.id === w.profile_id)?.active).length,
+        open_jobs: db.assignments.filter((j) => j.supervisor_id === p.id && ['assigned', 'on_the_way', 'in_progress'].includes(j.status)).length,
+      }
+    })
+  }
   const M = m as Row
 
   if (fn === 'get_task_types' || fn === 'add_task_type' || fn === 'remove_task_type') {
@@ -306,7 +319,7 @@ function rpcImpl(fn: string, a: Row): string | null {
     }
     if (!trim(a.p_task_type) || !trim(a.p_address)) fail('Task type and work address are required')
     { const tt = trim(a.p_task_type).toLowerCase(); if (tt === 'other' || (tt.startsWith('other:') && trim(tt.slice(6)).length < 2)) fail('Describe the task when you choose Other') }
-    if (a.p_lat == null || a.p_lng == null) fail('Pin the exact work location on the map')
+    if ((a.p_lat == null) !== (a.p_lng == null)) fail('The map location is incomplete')
     if (!a.p_date || !a.p_time) fail('Assignment date and reporting time are required')
     if (Math.abs(a.p_lat) > 90 || Math.abs(a.p_lng) > 180) fail('new row violates check constraint')
     if (!['normal', 'urgent'].includes(a.p_priority || 'normal')) fail('Invalid priority')
@@ -437,13 +450,13 @@ function rpcImpl(fn: string, a: Row): string | null {
     x.status = 'on_the_way'; logUpdate(x.id, 'on_the_way', 'Worker is on the way'); return null
   }
   if (fn === 'worker_photos_submitted') {
+    if (a.p_category !== 'AFTER') fail('Only after-work photos are used')
     logUpdate(x.id, 'photos_' + String(a.p_category).toLowerCase(), `${a.p_count} photo(s) submitted`)
-    notify(x.supervisor_id, 'photos_' + String(a.p_category).toLowerCase(), a.p_category === 'BEFORE' ? 'Before-work photos submitted' : 'After-work photos submitted', `${M.full_name} submitted ${a.p_count} photo(s) for ${x.task_type} at ${x.address}`, x.id)
+    notify(x.supervisor_id, 'photos_' + String(a.p_category).toLowerCase(), 'After-work photos submitted', `${M.full_name} submitted ${a.p_count} photo(s) for ${x.task_type} at ${x.address}`, x.id)
     return null
   }
   if (fn === 'worker_start_job') {
     if (!['assigned', 'on_the_way'].includes(x.status)) fail(`This job cannot be started (status: ${x.status})`)
-    if (!hasPhoto('BEFORE')) fail('Submit at least one before-work photo before starting the job')
     Object.assign(x, { status: 'in_progress', started_at: nowISO(), start_latitude: a.p_lat ?? null, start_longitude: a.p_lng ?? null })
     logUpdate(x.id, 'started', 'Job started'); notify(x.supervisor_id, 'job_started', 'Job started', `${M.full_name} started ${x.task_type} at ${x.address}`, x.id); return null
   }
@@ -513,6 +526,44 @@ export function createClient(_url: string, _key: string) {
       async invoke(name: string, opts: { body: Row }) {
         await new Promise((r) => setTimeout(r, 120))
         const fail = (status: number, error: string) => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status, json: async () => ({ error }) } } })
+        if (name === 'manage-supervisor') {
+          // Mirrors supabase/functions/manage-supervisor (the real logic is unit-tested in test/fn).
+          const c = me()
+          if (!c) return fail(401, 'Please sign in again.')
+          const crow = DB().supervisors.find((x) => x.profile_id === c.id)
+          if (c.role !== 'supervisor' || !crow) return fail(403, 'Only supervisors can manage supervisor accounts.')
+          if (crow.created_by != null) return fail(403, 'Only a main supervisor account can manage supervisor accounts.')
+          const b = opts.body as { action: string; supervisor_id?: string; employee_id?: string; full_name?: string; phone?: string; password?: string }
+          if (!['create', 'reset_password', 'deactivate', 'reactivate'].includes(b.action)) return fail(400, 'Invalid request.')
+          if (['create', 'reset_password'].includes(b.action) && String(b.password ?? '').length < 8) return fail(400, 'Password must be 8 to 72 characters.')
+          if (b.action === 'create') {
+            const id = String(b.employee_id ?? '').trim()
+            if (!/^[A-Za-z0-9._-]{2,32}$/.test(id)) return fail(400, 'Employee ID may only contain letters, numbers, dot, dash and underscore (2-32 characters).')
+            if (String(b.full_name ?? '').trim().length < 2) return fail(400, "Enter the supervisor's full name.")
+            if (DB().profiles.some((p) => p.employee_id.toLowerCase() === id.toLowerCase())) return fail(409, `Employee ID ${id} is already in use.`)
+            const pid = 'u' + Math.random().toString(36).slice(2, 8)
+            DB().profiles.push({ id: pid, employee_id: id, full_name: String(b.full_name).trim().replace(/\s+/g, ' '), phone: b.phone?.trim() || null, role: 'supervisor', active: true })
+            DB().supervisors.push({ profile_id: pid, created_by: c.id })
+            DB().passwords[id.toLowerCase()] = b.password!
+            commit()
+            return { data: { ok: true, action: 'create', employee_id: id, full_name: String(b.full_name).trim() }, error: null }
+          }
+          const trow = DB().supervisors.find((x) => x.profile_id === b.supervisor_id && x.created_by === c.id)
+          const tp = trow ? DB().profiles.find((p) => p.id === trow.profile_id) : null
+          if (!tp) return fail(403, 'You can only manage supervisors that you added.')
+          if (b.action === 'reset_password') DB().passwords[tp.employee_id.toLowerCase()] = b.password!
+          else if (b.action === 'deactivate') {
+            if (!tp.active) return fail(409, 'This supervisor is already deactivated.')
+            if (DB().workers.some((w) => w.supervisor_id === tp.id && DB().profiles.find((y) => y.id === w.profile_id)?.active)) return fail(409, 'This supervisor still has active workers. Deactivate those workers first.')
+            if (DB().assignments.some((j) => j.supervisor_id === tp.id && ['assigned', 'on_the_way', 'in_progress'].includes(j.status))) return fail(409, 'This supervisor still has open jobs. Cancel or finish them first, then deactivate.')
+            tp.active = false
+          } else {
+            if (tp.active) return fail(409, 'This supervisor is already active.')
+            tp.active = true
+          }
+          commit()
+          return { data: { ok: true, action: b.action, employee_id: tp.employee_id }, error: null }
+        }
         if (name === 'manage-worker') {
           // Mirrors supabase/functions/manage-worker (the real logic is unit-tested in test/fn).
           const sm = me()

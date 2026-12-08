@@ -12,4 +12,4 @@ These do not cover hosted Supabase, the real map tiles, or a phone camera: do a 
 
 ## Add-worker function
 
-`node test/fn/create_worker.test.mjs` unit-tests the Edge Function's logic (`supabase/functions/create-worker/core.ts`) against an in-memory fake: role checks, validation, duplicate IDs, rollback. The deployed function itself, and its use of the real service-role key, can only be tested against a real Supabase project.
+`node test/fn/manage_worker.test.mjs` and `node test/fn/manage_supervisor.test.mjs` do the same for the other two Edge Functions. `node test/fn/create_worker.test.mjs` unit-tests the Edge Function's logic (`supabase/functions/create-worker/core.ts`) against an in-memory fake: role checks, validation, duplicate IDs, rollback. The deployed function itself, and its use of the real service-role key, can only be tested against a real Supabase project.

@@ -70,6 +70,26 @@
   "pass": true
  },
  {
+  "id": 90,
+  "name": "A supervisor can assign a job without a map location",
+  "pass": true
+ },
+ {
+  "id": 91,
+  "name": "The worker gets an address-search Directions link and no map button for it",
+  "pass": true
+ },
+ {
+  "id": 92,
+  "name": "Customer Unavailable on a started job needs no photos and offers none",
+  "pass": true
+ },
+ {
+  "id": 93,
+  "name": "Customer Unavailable before starting also needs no photos",
+  "pass": true
+ },
+ {
   "id": 73,
   "name": "After signing out, the Back button does not show private pages",
   "pass": true

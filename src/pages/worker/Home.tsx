@@ -132,8 +132,8 @@ export default function WorkerHome() {
       {mapJob && (
         <Modal title="Work Location" onClose={() => setMapJob(null)}>
           <p className="mb-3 text-sm leading-snug">{mapJob.address}</p>
-          <MapView lat={mapJob.latitude} lng={mapJob.longitude} height={300} />
-          <a className="btn btn-primary btn-lg mt-4" href={mapsDirectionsUrl(mapJob.latitude, mapJob.longitude)} target="_blank" rel="noreferrer">
+          {mapJob.latitude != null && mapJob.longitude != null && <MapView lat={mapJob.latitude} lng={mapJob.longitude} height={300} />}
+          <a className="btn btn-primary btn-lg mt-4" href={mapsDirectionsUrl(mapJob.latitude, mapJob.longitude, mapJob.address)} target="_blank" rel="noreferrer">
             <ExternalLink className="h-5 w-5" /> Open directions in Google Maps
           </a>
         </Modal>

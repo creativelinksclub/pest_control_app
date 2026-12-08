@@ -108,7 +108,8 @@ export function PhotoCapture({
 }: {
   assignmentId: string
   workerId: string
-  category: Category
+  /** Only after-work photos are taken now; before-work photos were removed. */
+  category: 'AFTER'
   onSubmitted: () => void
 }) {
   const toast = useToast()
@@ -186,14 +187,14 @@ export function PhotoCapture({
       } catch {
         /* photos are saved; the supervisor notification is best-effort */
       }
-      toast(`${ok} ${category === 'BEFORE' ? 'before-work' : 'after-work'} photo${ok > 1 ? 's' : ''} submitted.`)
+      toast(`${ok} after-work photo${ok > 1 ? 's' : ''} submitted.`)
       onSubmitted()
     }
     if (ok < queue.length) toast('Some photos failed to upload. Tap Submit to retry them.', 'error')
     setBusy(false)
   }
 
-  const word = category === 'BEFORE' ? 'before-work' : 'after-work'
+  const word = 'after-work'
   const hasItems = items.length > 0
 
   return (

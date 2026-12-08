@@ -18,7 +18,7 @@ export function BrandPanel() {
         <h2 className="max-w-sm text-3xl font-semibold leading-tight tracking-tight text-white">Every job planned, proven and reviewed.</h2>
         <ul className="mt-8 space-y-4 text-sm text-white/75">
           <li className="flex items-center gap-3"><MapPin className="h-5 w-5 text-lime" /> Exact map locations for every visit</li>
-          <li className="flex items-center gap-3"><Camera className="h-5 w-5 text-lime" /> Before and after photo proof, stored privately</li>
+          <li className="flex items-center gap-3"><Camera className="h-5 w-5 text-lime" /> After-work photo proof, stored privately</li>
           <li className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-lime" /> Service reports, sign-off and a full audit trail</li>
         </ul>
       </div>
